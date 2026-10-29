@@ -109,7 +109,7 @@ export default function App() {
 
         <TomatoRipeness progress={progress} />
 
-        <p className="ripeness">{ripeness}% спелый</p>
+        <p className="ripeness">{ripeness}% спелость</p>
 
         <div className="time">{formatTime(remaining)}</div>
 
