@@ -1,7 +1,15 @@
+
 import { useEffect, useState } from "react";
 import "./index.css";
 
 const SESSION_SECONDS = 25 * 60;
+const tomatoes = [
+  "/pomi1.png",
+  "/pomi2.png",
+  "/pomi3.png",
+  "/pomi4.png",
+  "/pomi5.png",
+];
 
 function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60);
@@ -12,6 +20,38 @@ function formatTime(seconds) {
   ).padStart(2, "0")}`;
 }
 
+function TomatoRipeness({ progress = 0 }) {
+  const p = Math.max(0, Math.min(1, progress));
+
+  const position = p * (tomatoes.length - 1);
+
+  const stage = Math.min(
+    Math.floor(position),
+    tomatoes.length - 2
+  );
+
+  const blend = position - stage;
+
+  return (
+    <div className="tomato-sprite">
+      <img
+        className="tomato-sprite-image"
+        src={tomatoes[stage]}
+        alt={`спелость помидора ${Math.round(p * 100)}%`}
+        draggable="false"
+      />
+      <img
+        key={`overlay-${stage}`}
+        className="tomato-sprite-image tomato-sprite-overlay"
+        src={tomatoes[stage + 1]}
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+        style={{ opacity: blend }}
+      />
+    </div>
+  );
+}
 export default function App() {
   const [duration, setDuration] = useState(SESSION_SECONDS);
   const [remaining, setRemaining] = useState(SESSION_SECONDS);
@@ -48,6 +88,7 @@ export default function App() {
 
   function changeDuration(minutes) {
     const seconds = minutes * 60;
+
     setRunning(false);
     setDuration(seconds);
     setRemaining(seconds);
@@ -56,25 +97,24 @@ export default function App() {
   return (
     <main className="app">
       <header>
-        <p className="eyebrow">YOUR FAVORITE PLACE FOR QUALITY PREP</p>
+        <p className="eyebrow">
+          МЕСТО КАЧЕСТВЕННОЙ ПОДГОТОВКИ
+        </p>
+
         <h1>POMI</h1>
       </header>
 
       <section className="timer-card">
-        <p className="eyebrow">INFORMATICS</p>
+        <p className="eyebrow">ИНФОРМАТИКА</p>
 
-<img
-  className="tomato"
-  src="/pomi5.png"
-  alt={`Your tomato is ${ripeness}% ripe`}
-/>
+        <TomatoRipeness progress={progress} />
 
-        <p className="ripeness">{ripeness}% ripe</p>
+        <p className="ripeness">{ripeness}% спелый</p>
 
         <div className="time">{formatTime(remaining)}</div>
 
         <div className="duration-options">
-          {[15, 25, 30, 45].map((minutes) => (
+          {[1, 15, 25, 30, 45].map((minutes) => (
             <button
               key={minutes}
               onClick={() => changeDuration(minutes)}
@@ -83,7 +123,7 @@ export default function App() {
                 duration === minutes * 60 ? "selected" : ""
               }
             >
-              {minutes} min
+              {minutes} мин
             </button>
           ))}
         </div>
@@ -94,15 +134,11 @@ export default function App() {
             onClick={() => setRunning(!running)}
             disabled={remaining === 0}
           >
-            {running ? "Pause" : "Start"}
+            {running ? "Пауза" : "Старт"}
           </button>
 
-          <button onClick={resetTimer}>Reset</button>
+          <button onClick={resetTimer}>Сброс</button>
         </div>
-
-        <p className="hint">
-          Every focused minute brings your tomato closer to ripe.
-        </p>
       </section>
     </main>
   );
