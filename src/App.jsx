@@ -93,8 +93,19 @@ function loadProgress() {
 
 function formatTime(seconds) {
   const safeSeconds = Math.max(0, Math.floor(seconds));
-  const minutes = Math.floor(safeSeconds / 60);
+  const hours = Math.floor(safeSeconds / 3600);
+  const minutes = Math.floor((safeSeconds % 3600) / 60);
   const remainingSeconds = safeSeconds % 60;
+
+  if (hours > 0) {
+    return (
+      String(hours).padStart(2, "0") +
+      ":" +
+      String(minutes).padStart(2, "0") +
+      ":" +
+      String(remainingSeconds).padStart(2, "0")
+    );
+  }
 
   return (
     String(minutes).padStart(2, "0") +
@@ -257,6 +268,7 @@ export default function App() {
 
   const pomodoroDeadline = useRef(0);
   const flowstateStartedAt = useRef(0);
+  const durationInputRef = useRef(null);
 
   const allTopics = useMemo(
     () => progressData.customTopics.concat(topics),
@@ -474,6 +486,35 @@ export default function App() {
     setDurationDraft(formatTime(duration));
     setDurationError("");
     setEditingDuration(true);
+  }
+
+  function handleDurationInputChange(event) {
+    const inputValue = event.currentTarget.value;
+    const cursorPosition = event.currentTarget.selectionStart ?? inputValue.length;
+    const normalizedValue = normalizeDurationDraft(inputValue);
+    let nextCursorPosition = cursorPosition;
+
+    if (!inputValue.includes(":")) {
+      const digitsBeforeCursor = inputValue
+        .slice(0, cursorPosition)
+        .replace(/\\D/g, "").length;
+
+      if (digitsBeforeCursor > 2) {
+        nextCursorPosition += 1;
+      }
+    }
+
+    setDurationDraft(normalizedValue);
+    setDurationError("");
+
+    window.requestAnimationFrame(() => {
+      const input = durationInputRef.current;
+
+      if (input && document.activeElement === input) {
+        const safePosition = Math.min(nextCursorPosition, normalizedValue.length);
+        input.setSelectionRange(safePosition, safePosition);
+      }
+    });
   }
 
   function commitDuration() {
@@ -894,17 +935,13 @@ export default function App() {
             editingDuration ? (
               <div className="duration-editor">
                 <input
+                  ref={durationInputRef}
                   type="text"
                   inputMode="numeric"
                   maxLength={5}
                   placeholder="25:00"
                   value={durationDraft}
-                  onChange={(event) => {
-                    setDurationDraft(
-                      normalizeDurationDraft(event.target.value)
-                    );
-                    setDurationError("");
-                  }}
+                  onChange={handleDurationInputChange}
                   onBlur={commitDuration}
                   onKeyDown={handleDurationKeyDown}
                   autoFocus
