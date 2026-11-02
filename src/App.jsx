@@ -19,11 +19,12 @@ const trees = [
   "/tree4.png", "/tree5.png", "/tree6.png", "/tree7.png",
   "/tree8.png", "/tree9.png", "/tree10.png", "/tree11.png",
 ];
-
+//I want this to have a little info sign "ⓘ" near each mastery option, so the user can read what it means, so I added hints
 const masteryOptions = [
-  { value: "new", label: "Ещё не изучал(а)" },
-  { value: "learning", label: "Изучаю" },
-  { value: "mastered", label: "Освоено" },
+  { value: "theory", label: "Теоретическая база", hint: "Изучены основные формулы и алгоритмы, но практики пока недостаточно." },
+  { value: "intermediate", label: "Базовый уровень", hint: "Успешное выполнение стандартных заданий по шаблонам."}, 
+  { value: "advanced", label: "Продвинутый уровень", hint: "Уверенное решение вариативных задач с нестандартными условиями."},
+  { value: "mastered", label: "Полное освоение", hint: "Безошибочное выполнение заданий любой сложности."}, 
 ];
 
 function isPlainObject(value) {
@@ -69,7 +70,6 @@ function loadProgress() {
     const savedDuration = Number(saved.durationSeconds);
 
     return {
-      // Keep the existing session and mastery maps so old progress is preserved.
       sessions: isPlainObject(saved.sessions) ? saved.sessions : {},
       mastery: isPlainObject(saved.mastery) ? saved.mastery : {},
       customTopics,
@@ -504,8 +504,7 @@ export default function App() {
     <main className="app">
       <header className="topbar">
         <div className="app-heading">
-          <p className="eyebrow">ИНФОРМАТИКА · ПОДГОТОВКА К ЕГЭ</p>
-          <h1>Время для фокуса</h1>
+          <p className="eyebrow">ПОДГОТОВКА К ЕГЭ ПО ИНФОРМАТИКЕ</p>
         </div>
 
         <nav className="mode-switch" aria-label="Режим таймера">
@@ -551,8 +550,7 @@ export default function App() {
           <section className="panel topics-panel">
             <div className="panel-heading">
               <div>
-                <p className="eyebrow">ТВОЯ ПРОГРАММА</p>
-                <h2>Темы</h2>
+                <p className="eyebrow">Темы</p>
               </div>
               <span className="topic-total">{allTopics.length}</span>
             </div>
@@ -649,7 +647,7 @@ export default function App() {
                 Завершённых сессий: {completedSessions}
               </p>
               <label className="field-label" htmlFor="mastery-select">
-                СТЕПЕНЬ ОСВОЕНИЯ
+                УРОВЕНЬ ОСВОЕНИЯ
               </label>
               <select
                 id="mastery-select"
@@ -670,7 +668,7 @@ export default function App() {
           <section className="panel history-panel">
             <div className="panel-heading history-heading">
               <div>
-                <p className="eyebrow">ТВОЯ АКТИВНОСТЬ</p>
+                <p className="eyebrow">АКТИВНОСТЬ</p>
                 <h2>Недавние сессии</h2>
               </div>
               <span className="history-total">{progressData.history.length}</span>
@@ -719,9 +717,6 @@ export default function App() {
 
         <section className="timer-card">
           <div className="timer-context">
-            <p className="eyebrow">
-              {mode === "pomodoro" ? "ВРЕМЯ РАБОТАТЬ" : "РАБОТАЙ В СВОЁМ РИТМЕ"}
-            </p>
             <div className="active-topics" aria-label="Темы текущей сессии">
               {selectedSessionTopics.length > 0 ? (
                 selectedSessionTopics.map((topic) => (
@@ -745,7 +740,7 @@ export default function App() {
 
           <p className="ripeness">
             {mode === "pomodoro"
-              ? ripeness + "% спелости"
+              ? ripeness + "% цели"
               : ripeness + "% цели"}
           </p>
 
