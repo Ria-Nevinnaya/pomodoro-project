@@ -157,12 +157,14 @@ function TreeCrossfade({ elapsed = 0 }) {
   return (
     <div className="tree-sprite" aria-label="Пейзаж Flowstate">
       <img
+        key={"tree-base-" + minuteIndex}
         className="tree-sprite-image"
         src={trees[minuteIndex]}
         alt="Дерево"
         draggable="false"
       />
       <img
+        key={"tree-overlay-" + nextIndex}
         className="tree-sprite-image tree-sprite-overlay"
         src={trees[nextIndex]}
         alt=""
@@ -312,11 +314,11 @@ export default function App() {
       interval = setInterval(() => {
         const next = Math.max(
           0,
-          Math.floor((Date.now() - flowstateStartedAt.current) / 1000)
+          (Date.now() - flowstateStartedAt.current) / 1000
         );
 
         setElapsed(next);
-      }, 200);
+      }, 100);
     }
 
     return () => clearInterval(interval);
