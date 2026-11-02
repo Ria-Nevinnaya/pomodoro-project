@@ -131,7 +131,7 @@ function TomatoRipeness({ progress = 0 }) {
       <img
         className="tomato-sprite-image"
         src={tomatoes[stage]}
-        alt={"Спелость томата: " + Math.round(p * 100) + "%"}
+        alt={""}
         draggable="false"
       />
       <img
