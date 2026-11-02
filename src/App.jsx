@@ -204,13 +204,12 @@ function TreeCrossfade({ elapsed = 0 }) {
   const safeElapsed = Math.max(0, elapsed);
   const frameIndex =
     Math.floor(safeElapsed / TREE_FRAME_SECONDS) % trees.length;
-  const nextIndex = (frameIndex + 1) % trees.length;
+  const previousIndex = (frameIndex + trees.length - 1) % trees.length;
   const secondsInFrame = safeElapsed % TREE_FRAME_SECONDS;
   const fadeDuration = 12;
-  const fadeStart = TREE_FRAME_SECONDS - fadeDuration;
   const fadeProgress = Math.max(
     0,
-    Math.min(1, (secondsInFrame - fadeStart) / fadeDuration)
+    Math.min(1, secondsInFrame / fadeDuration)
   );
   const season = getTreeSeason(frameIndex);
 
@@ -228,13 +227,13 @@ function TreeCrossfade({ elapsed = 0 }) {
         draggable="false"
       />
       <img
-        key={"tree-overlay-" + nextIndex}
+        key={"tree-overlay-" + previousIndex}
         className="tree-sprite-image tree-sprite-overlay"
-        src={trees[nextIndex]}
+        src={trees[previousIndex]}
         alt=""
         aria-hidden="true"
         draggable="false"
-        style={{ opacity: fadeProgress }}
+        style={{ opacity: frameIndex === 0 ? 0 : 1 - fadeProgress }}
       />
     </div>
   );
