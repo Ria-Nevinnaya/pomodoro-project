@@ -148,11 +148,11 @@ function TomatoRipeness({ progress = 0 }) {
   );
 }
 
-function TreeCrossfade({ elapsed = 0 }) {
+function TreeCrossfade({ elapsed = 0, running = false }) {
   const minuteIndex = Math.floor(elapsed / 60) % trees.length;
   const nextIndex = (minuteIndex + 1) % trees.length;
   const secondsInMinute = elapsed % 60;
-  const blend = Math.max(0, Math.min(1, (secondsInMinute - 56) / 4));
+  const isFading = secondsInMinute >= 56;
 
   return (
     <div className="tree-sprite" aria-label="Пейзаж Flowstate">
@@ -165,12 +165,15 @@ function TreeCrossfade({ elapsed = 0 }) {
       />
       <img
         key={"tree-overlay-" + nextIndex}
-        className="tree-sprite-image tree-sprite-overlay"
+        className={
+          "tree-sprite-image tree-sprite-overlay" +
+          (isFading ? " is-fading" : "")
+        }
         src={trees[nextIndex]}
         alt=""
         aria-hidden="true"
         draggable="false"
-        style={{ opacity: blend }}
+        style={{ animationPlayState: running ? "running" : "paused" }}
       />
     </div>
   );
@@ -731,7 +734,7 @@ export default function App() {
           <div className="tomato-stage">
             {mode === "pomodoro"
               ? <TomatoRipeness progress={timerProgress} />
-              : <TreeCrossfade elapsed={elapsed} />}
+              : <TreeCrossfade elapsed={elapsed} running={running} />}
           </div>
 
           <p className="ripeness">
