@@ -370,8 +370,8 @@ export default function App() {
     const secondsPart = parts.length === 2 ? Number(parts[1]) : 0;
     const valid =
       parts.length <= 2 &&
-      /^\\d+$/.test(parts[0] || "") &&
-      (parts.length === 1 || /^\\d{1,2}$/.test(parts[1] || "")) &&
+      /^\d+$/.test(parts[0] || "") &&
+      (parts.length === 1 || /^\d{1,2}$/.test(parts[1] || "")) &&
       Number.isInteger(minutes) &&
       Number.isInteger(secondsPart) &&
       secondsPart >= 0 &&
@@ -741,7 +741,7 @@ export default function App() {
                   onBlur={commitDuration}
                   onKeyDown={handleDurationKeyDown}
                   autoFocus
-                  aria-label="Длительность сессии в минутах"
+                  aria-label="Длительность сессии в формате минуты:секунды"
                 />
                 
               </div>
