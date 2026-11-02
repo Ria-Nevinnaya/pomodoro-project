@@ -557,8 +557,6 @@ export default function App() {
 
   function toggleSessionTopic(topicId) {
     if (running) return;
-
-    // A session has exactly one topic. Selecting another replaces the current one.
     setSessionTopicIds([topicId]);
     setSelectedTopicId(topicId);
   }
@@ -729,7 +727,7 @@ export default function App() {
           <section className="panel topics-panel">
             <div className="panel-heading">
               <div>
-                <p className="eyebrow">Темы</p>
+                <p className="eyebrow">ТЕМЫ</p>
               </div>
               <span className="topic-total">{allTopics.length}</span>
             </div>
@@ -849,7 +847,7 @@ export default function App() {
               </select>
               <details className="mastery-hint">
                 <summary aria-label="Что означает этот уровень освоения?">
-                  ⓘ Что означает этот уровень?
+                  ⓘ  Что означает этот уровень?
                 </summary>
                 <p>
                   {masteryOptions.find((option) => option.value === mastery)?.hint}
@@ -979,8 +977,8 @@ export default function App() {
 
           <p id="duration-hint" className="timer-hint">
             {mode === "pomodoro"
-              ? "Нажмите на время, чтобы задать длительность в формате минуты:секунды"
-              : "Таймер считает время вверх — без цели и ограничения"}
+              ? "Нажмите на время, чтобы задать длительность сессии"
+              : "Таймер считает время вверх и не имеет ограничения по длительности"}
           </p>
 
           <div className="controls">
