@@ -432,6 +432,7 @@ export default function App() {
 
     if (duplicate) {
       setSelectedTopicId(duplicate.id);
+      setSessionTopicIds([duplicate.id]);
       setTopicError("Такая тема уже есть в списке.");
       return;
     }
@@ -471,7 +472,11 @@ export default function App() {
       };
     });
 
-    setSessionTopicIds((current) => current.filter((id) => id !== topicId));
+    setSessionTopicIds((current) =>
+      current.includes(topicId)
+        ? [topics[0].id]
+        : current
+    );
     setSelectedTopicId((current) => current === topicId ? topics[0].id : current);
   }
 
@@ -734,7 +739,7 @@ export default function App() {
               <div className="duration-editor">
                 <input
                   type="text"
-                  inputMode="numeric"
+                  inputMode="text"
                   placeholder="25:00"
                   value={durationDraft}
                   onChange={(event) => setDurationDraft(event.target.value)}
