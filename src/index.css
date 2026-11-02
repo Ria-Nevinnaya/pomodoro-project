@@ -1217,3 +1217,92 @@ button:disabled {
     height: auto;
   }
 }
+
+
+/* POMI final layout: one shared column, identical panel width */
+.workspace-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.side-column {
+  display: contents;
+}
+
+.timer-card,
+.topics-panel,
+.history-panel {
+  order: initial;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+.timer-card {
+  order: 0;
+  min-height: 670px;
+  height: auto;
+}
+
+.topics-panel {
+  order: 1;
+}
+
+.history-panel {
+  order: 2;
+}
+
+/* The fade runs once per image change; React never updates opacity. */
+.tree-sprite-overlay {
+  opacity: 0;
+  transition: none;
+  animation: none;
+}
+
+.tree-sprite-overlay.is-fading {
+  animation: tree-fade-in 4s linear forwards;
+}
+
+@keyframes tree-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.tree-sprite-image {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -ms-interpolation-mode: nearest-neighbor;
+}
+
+/* Remove the browser's prohibited cursor from all disabled buttons. */
+button:disabled,
+button[disabled] {
+  cursor: default !important;
+}
+
+/* All three panels share the exact same left and right edges. */
+.workspace-grid > *,
+.workspace-grid .side-column > * {
+  width: 100%;
+  margin-inline: 0;
+}
+
+@media (max-width: 800px) {
+  .workspace-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .timer-card {
+    min-height: 630px;
+  }
+}
+
+@media (max-width: 650px) {
+  .timer-card {
+    min-height: auto;
+  }
+}
