@@ -216,7 +216,7 @@ export default function App() {
   const [topicError, setTopicError] = useState("");
   const [editingDuration, setEditingDuration] = useState(false);
   const [durationDraft, setDurationDraft] = useState(
-    String(Math.round((progressData.durationSeconds || SESSION_SECONDS) / 60))
+    formatTime(progressData.durationSeconds || SESSION_SECONDS)
   );
 
   const pomodoroDeadline = useRef(0);
@@ -607,7 +607,7 @@ export default function App() {
                         {topicSessions} {topicSessions === 1 ? "сессия" : "сессий"}
                       </span>
                     </button>
-                    {topic.id.startsWith("custom-") && (
+                    {topic.id.startsWith("custom-") ? (
                       <button
                         type="button"
                         className="topic-delete"
@@ -618,6 +618,8 @@ export default function App() {
                       >
                         ×
                       </button>
+                    ) : (
+                      <span className="topic-action-spacer" aria-hidden="true" />
                     )}
                     <button
                       type="button"
@@ -815,9 +817,7 @@ export default function App() {
                 ? "После окончания сессия сохранится автоматически"
                 : "Сессия сохранится, когда вы нажмёте «Завершить сессию»"}
             </span>
-            <span className="timer-footer-mark">
-              {mode === "pomodoro" ? "25 / ∞" : "∞ / 25"}
-            </span>
+
           </div>
         </section>
       </div>
