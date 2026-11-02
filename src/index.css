@@ -571,7 +571,9 @@ h2 {
 }
 
  .timer-display {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: min(100%, 520px);
   min-height: 1.1em;
   padding: 0 5px;
@@ -607,7 +609,8 @@ h2 {
   font-size: 0.88rem;
 }
 
- .duration-editor input {
+  .duration-editor input {
+  flex: 1 1 auto;
   width: 100%;
   max-width: 520px;
   height: 1.1em;
@@ -842,6 +845,7 @@ h2 {
 .tree-sprite-overlay {
   pointer-events: none;
   transition: opacity 4s linear;
+  will-change: opacity;
 }
 
 .topic-delete {
@@ -883,7 +887,7 @@ h2 {
 @media (max-width: 650px) {
   .theme-toggle {
     align-self: flex-end;
-    margin-top: -55px;
+    margin-top: -8px;
   }
 
   .tree-sprite {
