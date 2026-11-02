@@ -802,8 +802,6 @@ h2 {
   }
 }
 
-
-/* Theme-aware controls and Flowstate artwork */
 .theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -905,8 +903,6 @@ h2 {
   }
 }
 
-
-/* Final theme and interaction polish */
 :root {
   --highlight: rgb(255 255 255 / 58%);
   --divider: #e7ece5;
@@ -1088,7 +1084,6 @@ h2 {
   cursor: default;
 }
 
-/* Give the mastery label, selector, and helper their own breathing room */
 .topic-mastery > .field-label[for="mastery-select"] {
   display: block;
   margin-top: 18px;
@@ -1116,7 +1111,6 @@ h2 {
   margin-right: 5px;
 }
 
-
 @media (max-width: 800px) {
   .tree-sprite {
     width: 205px;
@@ -1128,8 +1122,6 @@ h2 {
   padding-right: 44px;
 }
 
-
-/* Final layout alignment and pixel-art rendering */
 button:disabled {
   cursor: default;
 }
@@ -1216,8 +1208,6 @@ button:disabled {
   }
 }
 
-
-/* POMI final layout: one shared column, identical panel width */
 .workspace-grid {
   display: flex;
   flex-direction: column;
@@ -1252,7 +1242,6 @@ button:disabled {
   order: 2;
 }
 
-/* The fade runs once per image change; React never updates opacity. */
 .tree-sprite-overlay {
   opacity: 0;
   transition: none;
@@ -1274,13 +1263,11 @@ button:disabled {
   -ms-interpolation-mode: nearest-neighbor;
 }
 
-/* Remove the browser's prohibited cursor from all disabled buttons. */
 button:disabled,
 button[disabled] {
   cursor: default !important;
 }
 
-/* All three panels share the exact same left and right edges. */
 .workspace-grid > *,
 .workspace-grid .side-column > * {
   width: 100%;
@@ -1305,8 +1292,6 @@ button[disabled] {
   }
 }
 
-
-/* POMI: stable desktop sidebar, timer editor, confirmations, and Flowstate */
 .workspace-grid {
   display: grid;
   grid-template-columns: minmax(285px, 0.82fr) minmax(0, 1.35fr);
@@ -1431,7 +1416,6 @@ button[disabled] {
   will-change: opacity;
 }
 
-/* Reset and topic deletion use the same clear, deliberate confirmation dialog. */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1553,8 +1537,81 @@ button[disabled] {
   }
 }
 
-
-/* Keep the Flowstate sprites as sharp as the tomato sprites. */
 .tree-sprite-image {
   image-rendering: pixelated;
+}
+
+
+:root {
+  font-family: "Nunito", "Trebuchet MS", ui-sans-serif, system-ui, sans-serif;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.workspace-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.workspace-grid > .side-column,
+.workspace-grid > .timer-card {
+  align-self: stretch;
+  min-width: 0;
+  margin-block: 0;
+}
+
+.side-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: stretch;
+  min-width: 0;
+}
+
+.workspace-grid > .timer-card {
+  height: auto;
+  min-height: 670px;
+}
+
+.controls button,
+.confirm-actions button {
+  border-radius: 18px;
+}
+
+.add-topic-button,
+.topic-add,
+.topic-delete,
+.mastery-select,
+.add-topic-form input {
+  border-radius: 14px;
+}
+
+.tree-sprite-overlay {
+  transition: opacity 160ms ease-in-out !important;
+  animation: none !important;
+}
+
+@media (max-width: 760px) {
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .workspace-grid > .timer-card {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: auto;
+    height: auto;
+  }
+
+  .workspace-grid > .side-column {
+    grid-column: 1;
+    grid-row: 2;
+    height: auto;
+  }
 }
