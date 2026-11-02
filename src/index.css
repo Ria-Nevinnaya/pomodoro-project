@@ -1554,3 +1554,9 @@ button[disabled] {
     transition: none;
   }
 }
+
+
+/* Keep the Flowstate sprites as sharp as the tomato sprites. */
+.tree-sprite-image {
+  image-rendering: pixelated;
+}
