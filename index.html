@@ -3,8 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f4f4ee" />
+    <meta name="theme-color" content="#b9d1b3" />
     <title>Таймер для учёбы</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("pomi-theme");
+        const initialTheme = savedTheme === "dark" ? "dark" : "light";
+        document.documentElement.dataset.theme = initialTheme;
+        document.documentElement.style.colorScheme = initialTheme;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute(
+          "content",
+          initialTheme === "dark" ? "#223d2e" : "#b9d1b3"
+        );
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+    <style>
+      html, body { min-height: 100%; background: #b9d1b3; }
+      html[data-theme="dark"], html[data-theme="dark"] body { background: #223d2e; }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>
