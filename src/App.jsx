@@ -5,6 +5,7 @@ import { topics } from "./topics";
 const SESSION_SECONDS = 25 * 60;
 const STORAGE_KEY = "pomi-progress-v1";
 const MAX_SESSION_SECONDS = 60 * 60;
+const TREE_FRAME_SECONDS = 30;
 
 const tomatoes = [
   "/pomi1.png",
@@ -192,19 +193,37 @@ function TomatoRipeness({ progress = 0 }) {
   );
 }
 
+function getTreeSeason(index) {
+  if (index <= 1) return "лето";
+  if (index <= 5) return "осень";
+  if (index <= 8) return "зима";
+  return "весна";
+}
+
 function TreeCrossfade({ elapsed = 0 }) {
   const safeElapsed = Math.max(0, elapsed);
-  const minuteIndex = Math.floor(safeElapsed / 60) % trees.length;
-  const nextIndex = (minuteIndex + 1) % trees.length;
-  const secondsInMinute = safeElapsed % 60;
-  const fadeProgress = Math.max(0, Math.min(1, (secondsInMinute - 52) / 8));
+  const frameIndex =
+    Math.floor(safeElapsed / TREE_FRAME_SECONDS) % trees.length;
+  const nextIndex = (frameIndex + 1) % trees.length;
+  const secondsInFrame = safeElapsed % TREE_FRAME_SECONDS;
+  const fadeDuration = 12;
+  const fadeStart = TREE_FRAME_SECONDS - fadeDuration;
+  const fadeProgress = Math.max(
+    0,
+    Math.min(1, (secondsInFrame - fadeStart) / fadeDuration)
+  );
+  const season = getTreeSeason(frameIndex);
 
   return (
-    <div className="tree-sprite" role="img" aria-label="Пейзаж Flowstate">
+    <div
+      className="tree-sprite"
+      role="img"
+      aria-label={"Пейзаж Flowstate: " + season}
+    >
       <img
-        key={"tree-base-" + minuteIndex}
+        key={"tree-base-" + frameIndex}
         className="tree-sprite-image"
-        src={trees[minuteIndex]}
+        src={trees[frameIndex]}
         alt=""
         draggable="false"
       />
@@ -288,11 +307,20 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+
+    if (themeColor) {
+      themeColor.setAttribute(
+        "content",
+        theme === "dark" ? "#223d2e" : "#b9d1b3"
+      );
+    }
 
     try {
       localStorage.setItem("pomi-theme", theme);
     } catch {
-      // The selected theme remains active for this visit if storage is unavailable.
+
     }
   }, [theme]);
 
@@ -300,7 +328,7 @@ export default function App() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
     } catch {
-      // The app remains usable if browser storage is unavailable.
+
     }
   }, [progressData]);
 
@@ -377,6 +405,11 @@ export default function App() {
   const ripeness = Math.round(
     Math.max(0, Math.min(1, timerProgress)) * 100
   );
+  const currentSeason = getTreeSeason(
+    Math.floor(Math.max(0, elapsed) / TREE_FRAME_SECONDS) % trees.length
+  );
+  const showResetButton =
+    running || (mode === "pomodoro" ? remaining < duration : elapsed > 0);
 
   function handleStartPause() {
     if (running) {
@@ -774,8 +807,9 @@ export default function App() {
                     <button
                       type="button"
                       className="topic-pick"
-                      onClick={() => setSelectedTopicId(topic.id)}
+                      onClick={() => toggleSessionTopic(topic.id)}
                       disabled={running}
+                      aria-pressed={isInSession}
                     >
                       <span className="topic-title">{topic.title}</span>
                       <span className="topic-meta">
@@ -926,7 +960,9 @@ export default function App() {
           </div>
 
           <p className="ripeness">
-            {mode === "pomodoro" ? ripeness + "% цели" : ""}
+            {mode === "pomodoro"
+              ? ripeness + "% цели"
+              : "Текущий сезон: " + currentSeason}
           </p>
 
           {mode === "pomodoro" ? (
@@ -1001,13 +1037,15 @@ export default function App() {
                     ? "Продолжить"
                     : "Старт"}
             </button>
-            <button
-              type="button"
-              className="secondary reset-button"
-              onClick={requestReset}
-            >
-              Сбросить
-            </button>
+            {showResetButton && (
+              <button
+                type="button"
+                className="secondary reset-button"
+                onClick={requestReset}
+              >
+                Сбросить
+              </button>
+            )}
             {mode === "flowstate" && elapsed > 0 && (
               <button
                 type="button"
