@@ -4,7 +4,7 @@ import { topics } from "./topics";
 
 const SESSION_SECONDS = 25 * 60;
 const STORAGE_KEY = "pomi-progress-v1";
-const MAX_SESSION_MINUTES = 600;
+const MAX_SESSION_SECONDS = 600 * 60;
 
 const tomatoes = [
   "/pomi1.png",
@@ -21,6 +21,7 @@ const trees = [
 ];
 //I want this to have a little info sign "ⓘ" near each mastery option, so the user can read what it means, so I added hints
 const masteryOptions = [
+  { value: "new", label: "Не изучено", hint: "Тема ещё не изучалась или вы пока не приступали к практике." },
   { value: "theory", label: "Теоретическая база", hint: "Изучены основные формулы и алгоритмы, но практики пока недостаточно." },
   { value: "intermediate", label: "Базовый уровень", hint: "Успешное выполнение стандартных заданий по шаблонам."}, 
   { value: "advanced", label: "Продвинутый уровень", hint: "Уверенное решение вариативных задач с нестандартными условиями."},
@@ -76,8 +77,8 @@ function loadProgress() {
       history,
       durationSeconds:
         Number.isInteger(savedDuration) &&
-        savedDuration >= 60 &&
-        savedDuration <= MAX_SESSION_MINUTES * 60
+        savedDuration >= 1 &&
+        savedDuration <= MAX_SESSION_SECONDS
           ? savedDuration
           : SESSION_SECONDS,
     };
@@ -220,7 +221,7 @@ export default function App() {
   const flowstateStartedAt = useRef(0);
 
   const allTopics = useMemo(
-    () => topics.concat(progressData.customTopics),
+    () => progressData.customTopics.concat(topics),
     [progressData.customTopics]
   );
 
@@ -254,7 +255,7 @@ export default function App() {
 
   const saveCompletedSession = useCallback(
     (actualSeconds, sessionMode) => {
-      const topicIds = sessionTopicIds.slice();
+      const topicIds = sessionTopicIds.slice(0, 1);
       const topicTitles = topicIds
         .map((id) => allTopics.find((topic) => topic.id === id)?.title)
         .filter(Boolean);
@@ -321,13 +322,8 @@ export default function App() {
     return () => clearInterval(interval);
   }, [running, mode, duration, saveCompletedSession]);
 
-  const timerProgress =
-    mode === "pomodoro"
-      ? 1 - remaining / duration
-      : Math.min(elapsed / duration, 1);
-
-  const ripeness = Math.round(Math.max(0, timerProgress) * 100);
-  const currentTime = mode === "pomodoro" ? remaining : elapsed;
+  const timerProgress = 1 - remaining / duration;
+  const ripeness = Math.round(Math.max(0, Math.min(1, timerProgress)) * 100);
 
   function handleStartPause() {
     if (running) {
@@ -364,24 +360,32 @@ export default function App() {
 
   function startEditingDuration() {
     if (running) return;
-    setDurationDraft(String(Math.round(duration / 60)));
+    setDurationDraft(formatTime(duration));
     setEditingDuration(true);
   }
 
   function commitDuration() {
-    const minutes = Number(durationDraft);
+    const parts = durationDraft.trim().split(":");
+    const minutes = Number(parts[0]);
+    const secondsPart = parts.length === 2 ? Number(parts[1]) : 0;
+    const valid =
+      parts.length <= 2 &&
+      /^\\d+$/.test(parts[0] || "") &&
+      (parts.length === 1 || /^\\d{1,2}$/.test(parts[1] || "")) &&
+      Number.isInteger(minutes) &&
+      Number.isInteger(secondsPart) &&
+      secondsPart >= 0 &&
+      secondsPart < 60 &&
+      minutes * 60 + secondsPart >= 1 &&
+      minutes * 60 + secondsPart <= MAX_SESSION_SECONDS;
 
-    if (
-      !Number.isInteger(minutes) ||
-      minutes < 1 ||
-      minutes > MAX_SESSION_MINUTES
-    ) {
-      setDurationDraft(String(Math.round(duration / 60)));
+    if (!valid) {
+      setDurationDraft(formatTime(duration));
       setEditingDuration(false);
       return;
     }
 
-    const seconds = minutes * 60;
+    const seconds = minutes * 60 + secondsPart;
     setDuration(seconds);
     setProgressData((current) => ({
       ...current,
@@ -402,7 +406,7 @@ export default function App() {
     }
 
     if (event.key === "Escape") {
-      setDurationDraft(String(Math.round(duration / 60)));
+      setDurationDraft(formatTime(duration));
       setEditingDuration(false);
     }
   }
@@ -410,18 +414,9 @@ export default function App() {
   function toggleSessionTopic(topicId) {
     if (running) return;
 
-    const isSelected = sessionTopicIds.includes(topicId);
-    const nextIds = isSelected
-      ? sessionTopicIds.filter((id) => id !== topicId)
-      : sessionTopicIds.concat(topicId);
-
-    setSessionTopicIds(nextIds);
-
-    if (!isSelected) {
-      setSelectedTopicId(topicId);
-    } else if (selectedTopicId === topicId && nextIds.length > 0) {
-      setSelectedTopicId(nextIds[0]);
-    }
+    // A session has exactly one topic. Selecting another replaces the current one.
+    setSessionTopicIds([topicId]);
+    setSelectedTopicId(topicId);
   }
 
   function addCustomTopic(event) {
@@ -448,10 +443,10 @@ export default function App() {
 
     setProgressData((current) => ({
       ...current,
-      customTopics: current.customTopics.concat(newTopic),
+      customTopics: [newTopic, ...current.customTopics],
     }));
 
-    setSessionTopicIds((current) => current.concat(newTopic.id));
+    setSessionTopicIds([newTopic.id]);
     setSelectedTopicId(newTopic.id);
     setNewTopicTitle("");
     setTopicError("");
@@ -619,19 +614,13 @@ export default function App() {
                     )}
                     <button
                       type="button"
-                      className={
-                        "topic-add" + (isInSession ? " added" : "")
-                      }
+                      className={"topic-add" + (isInSession ? " added" : "")}
                       onClick={() => toggleSessionTopic(topic.id)}
-                      disabled={running}
-                      aria-label={
-                        isInSession
-                          ? "Убрать тему из сессии: " + topic.title
-                          : "Добавить тему в сессию: " + topic.title
-                      }
-                      title={isInSession ? "Убрать из сессии" : "Добавить в сессию"}
+                      disabled={running || isInSession}
+                      aria-label={isInSession ? "Тема выбрана для сессии" : "Выбрать тему для сессии: " + topic.title}
+                      title={isInSession ? "Тема текущей сессии" : "Выбрать тему"}
                     >
-                      {isInSession ? "✓" : "+"}
+                      {isInSession ? "✓" : "○"}
                     </button>
                   </div>
                 );
@@ -662,6 +651,10 @@ export default function App() {
                   </option>
                 ))}
               </select>
+              <details className="mastery-hint">
+                <summary aria-label="Что означает этот уровень освоения?">ⓘ Что означает этот уровень?</summary>
+                <p>{masteryOptions.find((option) => option.value === mastery)?.hint}</p>
+              </details>
             </div>
           </section>
 
@@ -717,17 +710,11 @@ export default function App() {
 
         <section className="timer-card">
           <div className="timer-context">
-            <div className="active-topics" aria-label="Темы текущей сессии">
+            <div className="active-topics" aria-label="Тема текущей сессии">
               {selectedSessionTopics.length > 0 ? (
-                selectedSessionTopics.map((topic) => (
-                  <span className="glass-topic-tag" key={topic.id}>
-                    {topic.title}
-                  </span>
-                ))
+                <span className="glass-topic-tag">{selectedSessionTopics[0].title}</span>
               ) : (
-                <span className="glass-topic-tag muted">
-                  Тема не выбрана
-                </span>
+                <span className="glass-topic-tag muted">Тема не выбрана</span>
               )}
             </div>
           </div>
@@ -739,19 +726,16 @@ export default function App() {
           </div>
 
           <p className="ripeness">
-            {mode === "pomodoro"
-              ? ripeness + "% цели"
-              : ripeness + "% цели"}
+            {mode === "pomodoro" ? ripeness + "% цели" : ""}
           </p>
 
           {mode === "pomodoro" ? (
             editingDuration ? (
               <div className="duration-editor">
                 <input
-                  type="number"
-                  min="1"
-                  max={MAX_SESSION_MINUTES}
-                  step="1"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="25:00"
                   value={durationDraft}
                   onChange={(event) => setDurationDraft(event.target.value)}
                   onBlur={commitDuration}
@@ -778,42 +762,13 @@ export default function App() {
               </button>
             )
           ) : (
-            <>
-              <button
-                type="button"
-                className="goal-button"
-                onClick={startEditingDuration}
-                disabled={running}
-                title="Изменить целевую длительность"
-              >
-                Цель: {formatMinutes(duration)} · изменить
-              </button>
-              {editingDuration ? (
-                <div className="duration-editor flow-duration-editor">
-                  <input
-                    type="number"
-                    min="1"
-                    max={MAX_SESSION_MINUTES}
-                    step="1"
-                    value={durationDraft}
-                    onChange={(event) => setDurationDraft(event.target.value)}
-                    onBlur={commitDuration}
-                    onKeyDown={handleDurationKeyDown}
-                    autoFocus
-                    aria-label="Целевая длительность в минутах"
-                  />
-        
-                </div>
-              ) : (
-                <div className="time elapsed-display">{formatTime(elapsed)}</div>
-              )}
-            </>
+            <div className="time elapsed-display">{formatTime(elapsed)}</div>
           )}
 
           <p className="timer-hint">
             {mode === "pomodoro"
-              ? "Нажмите на время, чтобы задать длительность"
-              : "Таймер считает время вверх — можно поставить паузу и продолжить позже"}
+              ? "Нажмите на время, чтобы задать длительность в формате минуты:секунды"
+              : "Таймер считает время вверх — без цели и ограничения"}
           </p>
 
           <div className="controls">
