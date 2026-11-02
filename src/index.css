@@ -1117,3 +1117,15 @@ h2 {
 .topic-row .topic-add.added {
   margin-right: 5px;
 }
+
+
+@media (max-width: 800px) {
+  .tree-sprite {
+    width: 205px;
+    max-width: 72vw;
+  }
+}
+
+.topic-mastery .mastery-select {
+  padding-right: 44px;
+}
