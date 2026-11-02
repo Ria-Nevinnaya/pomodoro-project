@@ -1,10 +1,37 @@
 :root {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #28392f;
-  background: #f4f4ee;
+  color: var(--text);
+  background: #daffd1;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   font-optical-sizing: auto;
+  color-scheme: light;
+  --page: #daffd1;
+  --surface: #ffffff;
+  --surface-soft: #f3fff0;
+  --surface-raised: #ffffff;
+  --text: #243a2d;
+  --text-soft: #617565;
+  --muted: #87978a;
+  --border: #d8ead4;
+  --accent: #446c4c;
+  --accent-soft: #e4f5df;
+  --scrollbar: #b9d5b4;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #223d2e;
+  --surface: #0f1a1d;
+  --surface-soft: #172b23;
+  --surface-raised: #182a24;
+  --text: #e6f2e7;
+  --text-soft: #b2c6b5;
+  --muted: #8ca394;
+  --border: #294638;
+  --accent: #8fbd96;
+  --accent-soft: #203d2d;
+  --scrollbar: #456b50;
 }
 
 * {
@@ -15,10 +42,9 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 78% 10%, #dce9d8 0, transparent 36%),
-    radial-gradient(ellipse at 8% 90%, #e8eddf 0, transparent 34%),
-    #f4f4ee;
+  background: var(--page);
+  color: var(--text);
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
 button,
@@ -56,7 +82,7 @@ button:disabled {
 
 .eyebrow {
   margin: 0;
-  color: #708075;
+  color: var(--muted);
   font-size: 0.68rem;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -72,7 +98,7 @@ h1 {
 
 h2 {
   margin: 5px 0 0;
-  color: #2b3d32;
+  color: var(--text);
   font-size: 1.18rem;
   font-weight: 650;
   letter-spacing: -0.035em;
@@ -85,7 +111,7 @@ h2 {
   padding: 5px;
   border: 1px solid #dce4da;
   border-radius: 999px;
-  background: rgb(255 255 255 / 64%);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
   box-shadow: 0 8px 24px rgb(47 66 49 / 5%);
   backdrop-filter: blur(18px);
 }
@@ -98,15 +124,15 @@ h2 {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #6c7b70;
+  color: var(--text-soft);
   font-size: 0.88rem;
   font-weight: 650;
   transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 
 .mode-option.active {
-  background: #e9efe7;
-  color: #294332;
+  background: var(--accent-soft);
+  color: var(--text);
   box-shadow: inset 0 0 0 1px rgb(79 111 82 / 9%);
 }
 
@@ -144,9 +170,9 @@ h2 {
 
 .panel,
 .timer-card {
-  border: 1px solid rgb(255 255 255 / 82%);
+  border: 1px solid var(--border);
   border-radius: 25px;
-  background: rgb(255 255 255 / 72%);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   box-shadow:
     0 18px 55px rgb(41 62 46 / 6%),
     inset 0 1px 0 rgb(255 255 255 / 90%);
@@ -174,8 +200,8 @@ h2 {
   place-items: center;
   padding: 0 8px;
   border-radius: 999px;
-  background: #edf2eb;
-  color: #58725d;
+  background: var(--accent-soft);
+  color: var(--text-soft);
   font-size: 0.76rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -246,7 +272,7 @@ h2 {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 2px 5px 2px 0;
-  scrollbar-color: #cad8ca transparent;
+  scrollbar-color: var(--scrollbar) transparent;
   scrollbar-width: thin;
 }
 
@@ -262,12 +288,12 @@ h2 {
 }
 
 .topic-row.focused {
-  border-color: #dce8dc;
-  background: #f1f6ef;
+  border-color: var(--border);
+  background: var(--surface-soft);
 }
 
 .topic-row.in-session .topic-title {
-  color: #314f39;
+  color: var(--text);
 }
 
 .topic-pick {
@@ -286,7 +312,7 @@ h2 {
 
 .topic-title {
   width: 100%;
-  color: #4a5b4e;
+  color: var(--text-soft);
   font-size: 0.83rem;
   font-weight: 540;
   line-height: 1.38;
@@ -331,7 +357,7 @@ h2 {
 .field-label {
   display: block;
   margin: 0 0 7px;
-  color: #819083;
+  color: var(--muted);
   font-size: 0.65rem;
   font-weight: 750;
   letter-spacing: 0.12em;
@@ -339,7 +365,7 @@ h2 {
 
 .topic-name {
   margin: 0;
-  color: #34493a;
+  color: var(--text);
   font-size: 0.88rem;
   font-weight: 650;
   line-height: 1.45;
@@ -347,7 +373,7 @@ h2 {
 
 .session-count {
   margin: 5px 0 12px;
-  color: #89968b;
+  color: var(--muted);
   font-size: 0.76rem;
 }
 
@@ -359,8 +385,8 @@ h2 {
   border: 1px solid #e0e8df;
   border-radius: 11px;
   outline: none;
-  background: #fff;
-  color: #536457;
+  background: var(--surface-raised);
+  color: var(--text-soft);
   font-size: 0.81rem;
 }
 
@@ -528,7 +554,7 @@ h2 {
 
 .ripeness {
   margin: 0;
-  color: #8b998c;
+  color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.015em;
@@ -536,16 +562,18 @@ h2 {
 
 .time {
   margin: 8px 0 0;
-  color: #2e4434;
+  color: var(--text);
   font-size: clamp(3.6rem, 9vw, 5.8rem);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.075em;
+  letter-spacing: -0.045em;
   line-height: 1.1;
 }
 
-.timer-display {
+ .timer-display {
   display: inline-block;
+  width: min(100%, 520px);
+  min-height: 1.1em;
   padding: 0 5px;
   border: 0;
   background: transparent;
@@ -563,33 +591,39 @@ h2 {
 .timer-hint {
   min-height: 18px;
   margin: 7px 0 19px;
-  color: #99a49a;
+  color: var(--muted);
   font-size: 0.73rem;
 }
 
-.duration-editor {
+ .duration-editor {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  margin-top: 13px;
-  color: #7c8a7e;
+  width: min(100%, 520px);
+  min-height: 1.1em;
+  margin: 8px auto 0;
+  color: var(--text-soft);
   font-size: 0.88rem;
 }
 
-.duration-editor input {
-  width: 118px;
-  height: 49px;
+ .duration-editor input {
+  width: 100%;
+  max-width: 520px;
+  height: 1.1em;
+  min-height: 1.1em;
   padding: 0 10px;
   border: 1px solid #dce8dc;
   border-radius: 12px;
   outline: none;
   background: #fff;
   color: #2e4434;
-  font-size: 1.65rem;
+  font-size: clamp(3.6rem, 9vw, 5.8rem);
   font-weight: 650;
   text-align: center;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
 }
 
 .flow-duration-editor {
@@ -632,15 +666,15 @@ h2 {
 
 .primary {
   min-width: 132px;
-  background: #446c4c;
-  color: #fff;
+  background: var(--accent);
+  color: #ffffff;
   box-shadow: 0 7px 18px rgb(68 108 76 / 17%);
 }
 
 .secondary {
   border-color: #e0e8df !important;
-  background: #fff;
-  color: #657568;
+  background: var(--surface-raised);
+  color: var(--text-soft);
 }
 
 .finish-button {
@@ -656,8 +690,8 @@ h2 {
   gap: 12px;
   margin-top: 44px;
   padding-top: 14px;
-  border-top: 1px solid #e8eee6;
-  color: #9aa59b;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
   font-size: 0.68rem;
   text-align: left;
 }
@@ -762,5 +796,107 @@ h2 {
     align-items: flex-start;
     flex-direction: column;
     gap: 5px;
+  }
+}
+
+
+/* Theme-aware controls and Flowstate artwork */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.theme-toggle span {
+  font-size: 1.05rem;
+}
+
+.tree-sprite {
+  position: relative;
+  width: 226px;
+  max-width: 72vw;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+.tree-sprite-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.tree-sprite-overlay {
+  pointer-events: none;
+  transition: opacity 4s linear;
+}
+
+.topic-delete {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #edcfca;
+  border-radius: 10px;
+  background: color-mix(in srgb, #f8e4e0 70%, var(--surface));
+  color: #b85e52;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.add-topic-form input,
+.mastery-select,
+.duration-editor input,
+.goal-button,
+.secondary,
+.finish-button {
+  border-color: var(--border);
+  background: var(--surface-raised);
+  color: var(--text-soft);
+}
+
+.add-topic-form input {
+  color: var(--text);
+}
+
+.glass-topic-tag {
+  border-color: color-mix(in srgb, var(--border) 75%, transparent);
+  background: color-mix(in srgb, var(--surface) 58%, transparent);
+  color: var(--text-soft);
+}
+
+@media (max-width: 650px) {
+  .theme-toggle {
+    align-self: flex-end;
+    margin-top: -55px;
+  }
+
+  .tree-sprite {
+    width: 196px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
