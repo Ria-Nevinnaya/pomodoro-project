@@ -6,6 +6,7 @@ const SESSION_SECONDS = 25 * 60;
 const STORAGE_KEY = "pomi-progress-v1";
 const MAX_SESSION_SECONDS = 60 * 60;
 const TREE_FRAME_SECONDS = 30;
+const TREE_FADE_SECONDS = 4.5;
 
 const tomatoes = [
   "/pomi1.png",
@@ -206,7 +207,7 @@ function TreeCrossfade({ elapsed = 0 }) {
     Math.floor(safeElapsed / TREE_FRAME_SECONDS) % trees.length;
   const previousIndex = (frameIndex + trees.length - 1) % trees.length;
   const secondsInFrame = safeElapsed % TREE_FRAME_SECONDS;
-  const fadeDuration = 12;
+  const fadeDuration = TREE_FADE_SECONDS;
   const fadeProgress = Math.max(
     0,
     Math.min(1, secondsInFrame / fadeDuration)
