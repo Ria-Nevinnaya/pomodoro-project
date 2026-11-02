@@ -14,6 +14,12 @@ const tomatoes = [
   "/pomi5.png",
 ];
 
+const trees = [
+  "/tree0.png", "/tree1.png", "/tree2.png", "/tree3.png",
+  "/tree4.png", "/tree5.png", "/tree6.png", "/tree7.png",
+  "/tree8.png", "/tree9.png", "/tree10.png", "/tree11.png",
+];
+
 const masteryOptions = [
   { value: "new", label: "Ещё не изучал(а)" },
   { value: "learning", label: "Изучаю" },
@@ -141,6 +147,32 @@ function TomatoRipeness({ progress = 0 }) {
   );
 }
 
+function TreeCrossfade({ elapsed = 0 }) {
+  const minuteIndex = Math.floor(elapsed / 60) % trees.length;
+  const nextIndex = (minuteIndex + 1) % trees.length;
+  const secondsInMinute = elapsed % 60;
+  const blend = Math.max(0, Math.min(1, (secondsInMinute - 56) / 4));
+
+  return (
+    <div className="tree-sprite" aria-label="Пейзаж Flowstate">
+      <img
+        className="tree-sprite-image"
+        src={trees[minuteIndex]}
+        alt="Дерево"
+        draggable="false"
+      />
+      <img
+        className="tree-sprite-image tree-sprite-overlay"
+        src={trees[nextIndex]}
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+        style={{ opacity: blend }}
+      />
+    </div>
+  );
+}
+
 function formatSessionDate(value) {
   const date = new Date(value);
 
@@ -167,6 +199,13 @@ export default function App() {
   const [elapsed, setElapsed] = useState(0);
   const [mode, setMode] = useState("pomodoro");
   const [running, setRunning] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("pomi-theme") === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
 
   const [sessionTopicIds, setSessionTopicIds] = useState([topics[0].id]);
   const [selectedTopicId, setSelectedTopicId] = useState(topics[0].id);
@@ -195,6 +234,15 @@ export default function App() {
 
   const completedSessions = progressData.sessions[selectedTopicId] ?? 0;
   const mastery = progressData.mastery[selectedTopicId] ?? "new";
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("pomi-theme", theme);
+    } catch {
+      // Theme still works for the current visit if storage is unavailable.
+    }
+  }, [theme]);
 
   useEffect(() => {
     try {
@@ -409,6 +457,29 @@ export default function App() {
     setTopicError("");
   }
 
+  function deleteCustomTopic(topicId) {
+    if (running || !progressData.customTopics.some((topic) => topic.id === topicId)) {
+      return;
+    }
+
+    setProgressData((current) => {
+      const nextSessions = { ...current.sessions };
+      const nextMastery = { ...current.mastery };
+      delete nextSessions[topicId];
+      delete nextMastery[topicId];
+
+      return {
+        ...current,
+        customTopics: current.customTopics.filter((topic) => topic.id !== topicId),
+        sessions: nextSessions,
+        mastery: nextMastery,
+      };
+    });
+
+    setSessionTopicIds((current) => current.filter((id) => id !== topicId));
+    setSelectedTopicId((current) => current === topicId ? topics[0].id : current);
+  }
+
   function handleMasteryChange(event) {
     const nextMastery = event.target.value;
 
@@ -463,6 +534,16 @@ export default function App() {
             Flowstate
           </button>
         </nav>
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={() => setTheme((current) => current === "light" ? "dark" : "light")}
+          aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}
+          title={theme === "light" ? "Тёмная тема" : "Светлая тема"}
+        >
+          <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
+          {theme === "light" ? "Тёмная" : "Светлая"}
+        </button>
       </header>
 
       <div className="workspace-grid">
@@ -526,6 +607,18 @@ export default function App() {
                         {topicSessions} {topicSessions === 1 ? "сессия" : "сессий"}
                       </span>
                     </button>
+                    {topic.id.startsWith("custom-") && (
+                      <button
+                        type="button"
+                        className="topic-delete"
+                        onClick={() => deleteCustomTopic(topic.id)}
+                        disabled={running}
+                        aria-label={"Удалить свою тему: " + topic.title}
+                        title="Удалить свою тему"
+                      >
+                        ×
+                      </button>
+                    )}
                     <button
                       type="button"
                       className={
@@ -645,7 +738,9 @@ export default function App() {
           </div>
 
           <div className="tomato-stage">
-            <TomatoRipeness progress={timerProgress} />
+            {mode === "pomodoro"
+              ? <TomatoRipeness progress={timerProgress} />
+              : <TreeCrossfade elapsed={elapsed} />}
           </div>
 
           <p className="ripeness">
@@ -669,7 +764,7 @@ export default function App() {
                   autoFocus
                   aria-label="Длительность сессии в минутах"
                 />
-                <span>минут</span>
+                
               </div>
             ) : (
               <button
@@ -712,7 +807,7 @@ export default function App() {
                     autoFocus
                     aria-label="Целевая длительность в минутах"
                   />
-                  <span>минут</span>
+        
                 </div>
               ) : (
                 <div className="time elapsed-display">{formatTime(elapsed)}</div>
