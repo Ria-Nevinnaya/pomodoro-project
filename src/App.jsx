@@ -4,7 +4,7 @@ import { topics } from "./topics";
 
 const SESSION_SECONDS = 25 * 60;
 const STORAGE_KEY = "pomi-progress-v1";
-const MAX_SESSION_SECONDS = 600 * 60;
+const MAX_SESSION_SECONDS = 60 * 60;
 
 const tomatoes = [
   "/pomi1.png",
@@ -19,17 +19,27 @@ const trees = [
   "/tree4.png", "/tree5.png", "/tree6.png", "/tree7.png",
   "/tree8.png", "/tree9.png", "/tree10.png", "/tree11.png",
 ];
-//I want this to have a little info sign "ⓘ" near each mastery option, so the user can read what it means, so I added hints
+
 const masteryOptions = [
   { value: "new", label: "Не изучено", hint: "Тема ещё не изучалась или вы пока не приступали к практике." },
   { value: "theory", label: "Теоретическая база", hint: "Изучены основные формулы и алгоритмы, но практики пока недостаточно." },
-  { value: "intermediate", label: "Базовый уровень", hint: "Успешное выполнение стандартных заданий по шаблонам."}, 
-  { value: "advanced", label: "Продвинутый уровень", hint: "Уверенное решение вариативных задач с нестандартными условиями."},
-  { value: "mastered", label: "Полное освоение", hint: "Безошибочное выполнение заданий любой сложности."}, 
+  { value: "intermediate", label: "Базовый уровень", hint: "Успешное выполнение стандартных заданий по шаблонам." },
+  { value: "advanced", label: "Продвинутый уровень", hint: "Уверенное решение вариативных задач с нестандартными условиями." },
+  { value: "mastered", label: "Полное освоение", hint: "Безошибочное выполнение заданий любой сложности." },
 ];
 
 function isPlainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function emptyProgress() {
+  return {
+    sessions: {},
+    mastery: {},
+    customTopics: [],
+    history: [],
+    durationSeconds: SESSION_SECONDS,
+  };
 }
 
 function loadProgress() {
@@ -37,13 +47,7 @@ function loadProgress() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
 
     if (!isPlainObject(saved)) {
-      return {
-        sessions: {},
-        mastery: {},
-        customTopics: [],
-        history: [],
-        durationSeconds: SESSION_SECONDS,
-      };
+      return emptyProgress();
     }
 
     const customTopics = Array.isArray(saved.customTopics)
@@ -83,31 +87,14 @@ function loadProgress() {
           : SESSION_SECONDS,
     };
   } catch {
-    return {
-      sessions: {},
-      mastery: {},
-      customTopics: [],
-      history: [],
-      durationSeconds: SESSION_SECONDS,
-    };
+    return emptyProgress();
   }
 }
 
 function formatTime(seconds) {
   const safeSeconds = Math.max(0, Math.floor(seconds));
-  const hours = Math.floor(safeSeconds / 3600);
-  const minutes = Math.floor((safeSeconds % 3600) / 60);
+  const minutes = Math.floor(safeSeconds / 60);
   const remainingSeconds = safeSeconds % 60;
-
-  if (hours > 0) {
-    return (
-      String(hours).padStart(2, "0") +
-      ":" +
-      String(minutes).padStart(2, "0") +
-      ":" +
-      String(remainingSeconds).padStart(2, "0")
-    );
-  }
 
   return (
     String(minutes).padStart(2, "0") +
@@ -117,8 +104,54 @@ function formatTime(seconds) {
 }
 
 function formatMinutes(seconds) {
-  const minutes = Math.round(seconds / 60);
-  return minutes + " мин";
+  return Math.round(seconds / 60) + " мин";
+}
+
+function normalizeDurationDraft(value) {
+  const safeValue = value.replace(/[^\d:]/g, "");
+
+  if (safeValue.includes(":")) {
+    const parts = safeValue.split(":");
+    const minutes = (parts[0] || "").slice(0, 2);
+    const seconds = (parts.slice(1).join("") || "").slice(0, 2);
+    return minutes + ":" + seconds;
+  }
+
+  const digits = safeValue.replace(/\D/g, "").slice(0, 4);
+  return digits.length > 2
+    ? digits.slice(0, 2) + ":" + digits.slice(2)
+    : digits;
+}
+
+function parseDurationDraft(value) {
+  const trimmed = value.trim();
+  const parts = trimmed.includes(":") ? trimmed.split(":") : [trimmed, "0"];
+
+  if (
+    parts.length !== 2 ||
+    !/^\d{1,2}$/.test(parts[0] || "") ||
+    !/^\d{1,2}$/.test(parts[1] || "")
+  ) {
+    return null;
+  }
+
+  const minutes = Number(parts[0]);
+  const seconds = Number(parts[1]);
+
+  if (
+    minutes < 0 ||
+    minutes > 60 ||
+    seconds < 0 ||
+    seconds >= 60
+  ) {
+    return null;
+  }
+
+  const totalSeconds = minutes * 60 + seconds;
+
+  return totalSeconds >= 1 && totalSeconds <= MAX_SESSION_SECONDS
+    ? totalSeconds
+    : null;
 }
 
 function TomatoRipeness({ progress = 0 }) {
@@ -132,7 +165,7 @@ function TomatoRipeness({ progress = 0 }) {
       <img
         className="tomato-sprite-image"
         src={tomatoes[stage]}
-        alt={""}
+        alt=""
         draggable="false"
       />
       <img
@@ -148,32 +181,30 @@ function TomatoRipeness({ progress = 0 }) {
   );
 }
 
-function TreeCrossfade({ elapsed = 0, running = false }) {
-  const minuteIndex = Math.floor(elapsed / 60) % trees.length;
+function TreeCrossfade({ elapsed = 0 }) {
+  const safeElapsed = Math.max(0, elapsed);
+  const minuteIndex = Math.floor(safeElapsed / 60) % trees.length;
   const nextIndex = (minuteIndex + 1) % trees.length;
-  const secondsInMinute = elapsed % 60;
-  const isFading = secondsInMinute >= 56;
+  const secondsInMinute = safeElapsed % 60;
+  const fadeProgress = Math.max(0, Math.min(1, (secondsInMinute - 52) / 8));
 
   return (
-    <div className="tree-sprite" aria-label="Пейзаж Flowstate">
+    <div className="tree-sprite" role="img" aria-label="Пейзаж Flowstate">
       <img
         key={"tree-base-" + minuteIndex}
         className="tree-sprite-image"
         src={trees[minuteIndex]}
-        alt="Дерево"
+        alt=""
         draggable="false"
       />
       <img
         key={"tree-overlay-" + nextIndex}
-        className={
-          "tree-sprite-image tree-sprite-overlay" +
-          (isFading ? " is-fading" : "")
-        }
+        className="tree-sprite-image tree-sprite-overlay"
         src={trees[nextIndex]}
         alt=""
         aria-hidden="true"
         draggable="false"
-        style={{ animationPlayState: running ? "running" : "paused" }}
+        style={{ opacity: fadeProgress }}
       />
     </div>
   );
@@ -221,6 +252,8 @@ export default function App() {
   const [durationDraft, setDurationDraft] = useState(
     formatTime(progressData.durationSeconds || SESSION_SECONDS)
   );
+  const [durationError, setDurationError] = useState("");
+  const [confirmation, setConfirmation] = useState(null);
 
   const pomodoroDeadline = useRef(0);
   const flowstateStartedAt = useRef(0);
@@ -243,10 +276,11 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+
     try {
       localStorage.setItem("pomi-theme", theme);
     } catch {
-      // Theme still works for the current visit if storage is unavailable.
+      // The selected theme remains active for this visit if storage is unavailable.
     }
   }, [theme]);
 
@@ -254,7 +288,7 @@ export default function App() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
     } catch {
-      // The app can still work if browser storage is unavailable.
+      // The app remains usable if browser storage is unavailable.
     }
   }, [progressData]);
 
@@ -328,16 +362,31 @@ export default function App() {
   }, [running, mode, duration, saveCompletedSession]);
 
   const timerProgress = 1 - remaining / duration;
-  const ripeness = Math.round(Math.max(0, Math.min(1, timerProgress)) * 100);
+  const ripeness = Math.round(
+    Math.max(0, Math.min(1, timerProgress)) * 100
+  );
 
   function handleStartPause() {
     if (running) {
+      if (mode === "pomodoro") {
+        setRemaining(
+          Math.max(
+            0,
+            Math.ceil((pomodoroDeadline.current - Date.now()) / 1000)
+          )
+        );
+      } else {
+        setElapsed(
+          Math.max(0, (Date.now() - flowstateStartedAt.current) / 1000)
+        );
+      }
+
       setRunning(false);
       return;
     }
 
     if (mode === "pomodoro") {
-      if (remaining <= 0) return;
+      if (remaining <= 0 || editingDuration) return;
       pomodoroDeadline.current = Date.now() + remaining * 1000;
     } else {
       flowstateStartedAt.current = Date.now() - elapsed * 1000;
@@ -349,6 +398,8 @@ export default function App() {
   function resetTimer() {
     setRunning(false);
     setEditingDuration(false);
+    setDurationDraft(formatTime(duration));
+    setDurationError("");
 
     if (mode === "pomodoro") {
       setRemaining(duration);
@@ -357,40 +408,84 @@ export default function App() {
     }
   }
 
+  function requestReset() {
+    const resumeAfterCancel = running;
+
+    if (running) {
+      if (mode === "pomodoro") {
+        setRemaining(
+          Math.max(
+            0,
+            Math.ceil((pomodoroDeadline.current - Date.now()) / 1000)
+          )
+        );
+      } else {
+        setElapsed(
+          Math.max(0, (Date.now() - flowstateStartedAt.current) / 1000)
+        );
+      }
+
+      setRunning(false);
+    }
+
+    setConfirmation({
+      type: "reset",
+      resumeAfterCancel,
+    });
+  }
+
+  function dismissConfirmation() {
+    const shouldResume = confirmation?.resumeAfterCancel;
+    setConfirmation(null);
+
+    if (!shouldResume) return;
+
+    if (mode === "pomodoro" && remaining > 0) {
+      pomodoroDeadline.current = Date.now() + remaining * 1000;
+      setRunning(true);
+    } else if (mode === "flowstate") {
+      flowstateStartedAt.current = Date.now() - elapsed * 1000;
+      setRunning(true);
+    }
+  }
+
+  function confirmPendingAction() {
+    if (!confirmation) return;
+
+    if (confirmation.type === "reset") {
+      resetTimer();
+    } else if (confirmation.type === "delete-topic") {
+      deleteCustomTopic(confirmation.topicId);
+    }
+
+    setConfirmation(null);
+  }
+
   function switchMode(nextMode) {
     if (running || nextMode === mode) return;
     setMode(nextMode);
     setEditingDuration(false);
+    setDurationError("");
   }
 
   function startEditingDuration() {
     if (running) return;
+
     setDurationDraft(formatTime(duration));
+    setDurationError("");
     setEditingDuration(true);
   }
 
   function commitDuration() {
-    const parts = durationDraft.trim().split(":");
-    const minutes = Number(parts[0]);
-    const secondsPart = parts.length === 2 ? Number(parts[1]) : 0;
-    const valid =
-      parts.length <= 2 &&
-      /^\d+$/.test(parts[0] || "") &&
-      (parts.length === 1 || /^\d{1,2}$/.test(parts[1] || "")) &&
-      Number.isInteger(minutes) &&
-      Number.isInteger(secondsPart) &&
-      secondsPart >= 0 &&
-      secondsPart < 60 &&
-      minutes * 60 + secondsPart >= 1 &&
-      minutes * 60 + secondsPart <= MAX_SESSION_SECONDS;
+    const seconds = parseDurationDraft(durationDraft);
 
-    if (!valid) {
-      setDurationDraft(formatTime(duration));
-      setEditingDuration(false);
+    if (seconds === null) {
+      setDurationError(
+        "Введите минуты от 00 до 60 и секунды от 00 до 59. Например, 06:30."
+      );
       return;
     }
 
-    const seconds = minutes * 60 + secondsPart;
     setDuration(seconds);
     setProgressData((current) => ({
       ...current,
@@ -401,17 +496,20 @@ export default function App() {
       setRemaining(seconds);
     }
 
+    setDurationDraft(formatTime(seconds));
+    setDurationError("");
     setEditingDuration(false);
   }
 
   function handleDurationKeyDown(event) {
     if (event.key === "Enter") {
       event.preventDefault();
-      event.currentTarget.blur();
+      commitDuration();
     }
 
     if (event.key === "Escape") {
       setDurationDraft(formatTime(duration));
+      setDurationError("");
       setEditingDuration(false);
     }
   }
@@ -432,7 +530,8 @@ export default function App() {
     if (!title) return;
 
     const duplicate = allTopics.find(
-      (topic) => topic.title.trim().toLocaleLowerCase() === title.toLocaleLowerCase()
+      (topic) =>
+        topic.title.trim().toLocaleLowerCase() === title.toLocaleLowerCase()
     );
 
     if (duplicate) {
@@ -458,8 +557,22 @@ export default function App() {
     setTopicError("");
   }
 
+  function requestDeleteTopic(topicId) {
+    if (
+      running ||
+      !progressData.customTopics.some((topic) => topic.id === topicId)
+    ) {
+      return;
+    }
+
+    setConfirmation({
+      type: "delete-topic",
+      topicId,
+    });
+  }
+
   function deleteCustomTopic(topicId) {
-    if (running || !progressData.customTopics.some((topic) => topic.id === topicId)) {
+    if (!progressData.customTopics.some((topic) => topic.id === topicId)) {
       return;
     }
 
@@ -471,18 +584,20 @@ export default function App() {
 
       return {
         ...current,
-        customTopics: current.customTopics.filter((topic) => topic.id !== topicId),
+        customTopics: current.customTopics.filter(
+          (topic) => topic.id !== topicId
+        ),
         sessions: nextSessions,
         mastery: nextMastery,
       };
     });
 
     setSessionTopicIds((current) =>
-      current.includes(topicId)
-        ? [topics[0].id]
-        : current
+      current.includes(topicId) ? [topics[0].id] : current
     );
-    setSelectedTopicId((current) => current === topicId ? topics[0].id : current);
+    setSelectedTopicId((current) =>
+      current === topicId ? topics[0].id : current
+    );
   }
 
   function handleMasteryChange(event) {
@@ -498,12 +613,25 @@ export default function App() {
   }
 
   function finishFlowstate() {
-    if (elapsed <= 0) return;
+    const actualElapsed = running
+      ? Math.max(0, (Date.now() - flowstateStartedAt.current) / 1000)
+      : elapsed;
+
+    if (actualElapsed <= 0) return;
 
     setRunning(false);
-    saveCompletedSession(elapsed, "flowstate");
+    saveCompletedSession(actualElapsed, "flowstate");
     setElapsed(0);
   }
+
+  const confirmationTitle =
+    confirmation?.type === "reset" ? "Сбросить сессию?" : "Удалить тему?";
+  const confirmationDescription =
+    confirmation?.type === "reset"
+      ? "Вы уверены, что хотите сбросить сессию? Ваш прогресс не будет сохранён."
+      : "Вы уверены, что хотите удалить тему «" +
+        (allTopics.find((topic) => topic.id === confirmation?.topicId)?.title || "") +
+        "»? Счётчик завершённых сессий и уровень освоения этой темы будут удалены. Записи в истории сессий останутся.";
 
   return (
     <main className="app">
@@ -538,11 +666,16 @@ export default function App() {
             Flowstate
           </button>
         </nav>
+
         <button
           type="button"
           className="theme-toggle"
-          onClick={() => setTheme((current) => current === "light" ? "dark" : "light")}
-          aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}
+          onClick={() =>
+            setTheme((current) => (current === "light" ? "dark" : "light"))
+          }
+          aria-label={
+            theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"
+          }
           title={theme === "light" ? "Тёмная тема" : "Светлая тема"}
         >
           <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
@@ -607,14 +740,16 @@ export default function App() {
                     >
                       <span className="topic-title">{topic.title}</span>
                       <span className="topic-meta">
-                        {topicSessions} {topicSessions === 1 ? "сессия" : "сессий"}
+                        {topicSessions}{" "}
+                        {topicSessions === 1 ? "сессия" : "сессий"}
                       </span>
                     </button>
+
                     {topic.id.startsWith("custom-") ? (
                       <button
                         type="button"
                         className="topic-delete"
-                        onClick={() => deleteCustomTopic(topic.id)}
+                        onClick={() => requestDeleteTopic(topic.id)}
                         disabled={running}
                         aria-label={"Удалить свою тему: " + topic.title}
                         title="Удалить свою тему"
@@ -622,14 +757,22 @@ export default function App() {
                         ×
                       </button>
                     ) : (
-                      <span className="topic-action-spacer" aria-hidden="true" />
+                      <span
+                        className="topic-action-spacer"
+                        aria-hidden="true"
+                      />
                     )}
+
                     <button
                       type="button"
                       className={"topic-add" + (isInSession ? " added" : "")}
                       onClick={() => toggleSessionTopic(topic.id)}
                       disabled={running || isInSession}
-                      aria-label={isInSession ? "Тема выбрана для сессии" : "Выбрать тему для сессии: " + topic.title}
+                      aria-label={
+                        isInSession
+                          ? "Тема выбрана для сессии"
+                          : "Выбрать тему для сессии: " + topic.title
+                      }
                       title={isInSession ? "Тема текущей сессии" : "Выбрать тему"}
                     >
                       {isInSession ? "✓" : "○"}
@@ -664,8 +807,12 @@ export default function App() {
                 ))}
               </select>
               <details className="mastery-hint">
-                <summary aria-label="Что означает этот уровень освоения?">ⓘ Что означает этот уровень?</summary>
-                <p>{masteryOptions.find((option) => option.value === mastery)?.hint}</p>
+                <summary aria-label="Что означает этот уровень освоения?">
+                  ⓘ Что означает этот уровень?
+                </summary>
+                <p>
+                  {masteryOptions.find((option) => option.value === mastery)?.hint}
+                </p>
               </details>
             </div>
           </section>
@@ -697,9 +844,7 @@ export default function App() {
                     />
                     <div className="history-content">
                       <div className="history-topline">
-                        <strong>
-                          {formatTime(session.durationSeconds)}
-                        </strong>
+                        <strong>{formatTime(session.durationSeconds)}</strong>
                         <span>
                           {session.mode === "flowstate"
                             ? "Flowstate"
@@ -724,7 +869,9 @@ export default function App() {
           <div className="timer-context">
             <div className="active-topics" aria-label="Тема текущей сессии">
               {selectedSessionTopics.length > 0 ? (
-                <span className="glass-topic-tag">{selectedSessionTopics[0].title}</span>
+                <span className="glass-topic-tag">
+                  {selectedSessionTopics[0].title}
+                </span>
               ) : (
                 <span className="glass-topic-tag muted">Тема не выбрана</span>
               )}
@@ -732,9 +879,11 @@ export default function App() {
           </div>
 
           <div className="tomato-stage">
-            {mode === "pomodoro"
-              ? <TomatoRipeness progress={timerProgress} />
-              : <TreeCrossfade elapsed={elapsed} running={running} />}
+            {mode === "pomodoro" ? (
+              <TomatoRipeness progress={timerProgress} />
+            ) : (
+              <TreeCrossfade elapsed={elapsed} />
+            )}
           </div>
 
           <p className="ripeness">
@@ -746,16 +895,30 @@ export default function App() {
               <div className="duration-editor">
                 <input
                   type="text"
-                  inputMode="text"
+                  inputMode="numeric"
+                  maxLength={5}
                   placeholder="25:00"
                   value={durationDraft}
-                  onChange={(event) => setDurationDraft(event.target.value)}
+                  onChange={(event) => {
+                    setDurationDraft(
+                      normalizeDurationDraft(event.target.value)
+                    );
+                    setDurationError("");
+                  }}
                   onBlur={commitDuration}
                   onKeyDown={handleDurationKeyDown}
                   autoFocus
                   aria-label="Длительность сессии в формате минуты:секунды"
+                  aria-invalid={Boolean(durationError)}
+                  aria-describedby={
+                    durationError ? "duration-error" : "duration-hint"
+                  }
                 />
-                
+                {durationError && (
+                  <p id="duration-error" className="duration-error" role="alert">
+                    {durationError}
+                  </p>
+                )}
               </div>
             ) : (
               <button
@@ -777,7 +940,7 @@ export default function App() {
             <div className="time elapsed-display">{formatTime(elapsed)}</div>
           )}
 
-          <p className="timer-hint">
+          <p id="duration-hint" className="timer-hint">
             {mode === "pomodoro"
               ? "Нажмите на время, чтобы задать длительность в формате минуты:секунды"
               : "Таймер считает время вверх — без цели и ограничения"}
@@ -788,7 +951,10 @@ export default function App() {
               type="button"
               className="primary"
               onClick={handleStartPause}
-              disabled={mode === "pomodoro" && remaining === 0}
+              disabled={
+                editingDuration ||
+                (mode === "pomodoro" && remaining === 0)
+              }
             >
               {running
                 ? "Пауза"
@@ -800,7 +966,11 @@ export default function App() {
                     ? "Продолжить"
                     : "Старт"}
             </button>
-            <button type="button" className="secondary" onClick={resetTimer}>
+            <button
+              type="button"
+              className="secondary reset-button"
+              onClick={requestReset}
+            >
               Сбросить
             </button>
             {mode === "flowstate" && elapsed > 0 && (
@@ -820,10 +990,45 @@ export default function App() {
                 ? "После окончания сессия сохранится автоматически"
                 : "Сессия сохранится, когда вы нажмёте «Завершить сессию»"}
             </span>
-
           </div>
         </section>
       </div>
+
+      {confirmation && (
+        <div className="modal-backdrop">
+          <section
+            className="confirm-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-title"
+            aria-describedby="confirm-description"
+          >
+            <p className="eyebrow">ПОДТВЕРЖДЕНИЕ</p>
+            <h2 id="confirm-title">{confirmationTitle}</h2>
+            <p id="confirm-description">{confirmationDescription}</p>
+            <div className="confirm-actions">
+              <button
+                type="button"
+                className="confirm-danger"
+                onClick={confirmPendingAction}
+              >
+                {confirmation.type === "reset"
+                  ? "Да, сбросить"
+                  : "Да, удалить"}
+              </button>
+              <button
+                type="button"
+                className="confirm-cancel"
+                onClick={dismissConfirmation}
+              >
+                {confirmation.type === "reset"
+                  ? "Нет, продолжить"
+                  : "Нет, оставить"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
