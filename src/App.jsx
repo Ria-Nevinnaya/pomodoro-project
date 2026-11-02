@@ -497,7 +497,7 @@ export default function App() {
     if (!inputValue.includes(":")) {
       const digitsBeforeCursor = inputValue
         .slice(0, cursorPosition)
-        .replace(/\\D/g, "").length;
+        .replace(/\D/g, "").length;
 
       if (digitsBeforeCursor > 2) {
         nextCursorPosition += 1;
