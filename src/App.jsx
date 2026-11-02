@@ -1057,6 +1057,7 @@ export default function App() {
                 type="button"
                 className="confirm-cancel"
                 onClick={dismissConfirmation}
+                autoFocus
               >
                 {confirmation.type === "reset"
                   ? "Нет, продолжить"
