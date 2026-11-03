@@ -256,13 +256,15 @@ function TreeCrossfade({ elapsed = 0 }) {
       aria-label={"Пейзаж Flowstate: " + season}
     >
       <img
-        className="tree-sprite-image"
+        key={"tree-base-" + frameIndex}
+        className="tree-sprite-image tree-sprite-base"
         src={trees[frameIndex]}
         alt=""
         draggable="false"
+        style={{ opacity: 1 - blend }}
       />
       <img
-        key={nextIndex}
+        key={"tree-next-" + nextIndex}
         className="tree-sprite-image tree-sprite-overlay"
         src={trees[nextIndex]}
         alt=""
