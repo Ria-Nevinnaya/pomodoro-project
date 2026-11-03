@@ -241,10 +241,7 @@ function TreeCrossfade({ elapsed = 0, running = false }) {
   elapsedRef.current = elapsed;
 
   useEffect(() => {
-    if (!running) {
-      setVisualElapsed(elapsedRef.current);
-      return undefined;
-    }
+    if (!running) return undefined;
 
     const startedAt = performance.now();
     const elapsedAtStart = elapsedRef.current;
@@ -260,6 +257,12 @@ function TreeCrossfade({ elapsed = 0, running = false }) {
 
     return () => cancelAnimationFrame(animationFrameId);
   }, [running]);
+
+  useEffect(() => {
+    if (!running) {
+      setVisualElapsed(elapsed);
+    }
+  }, [elapsed, running]);
 
   const safeElapsed = Math.max(0, visualElapsed);
   const framePosition = safeElapsed / TREE_FRAME_SECONDS;
