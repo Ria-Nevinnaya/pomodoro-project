@@ -5,6 +5,7 @@ const SESSION_SECONDS = 25 * 60;
 const STORAGE_KEY = "pomi-progress-v1";
 const MAX_SESSION_SECONDS = 60 * 60;
 const TREE_FRAME_SECONDS = 7.5;
+const TREE_CROSSFADE_SECONDS = 4.5;
 
 const tomatoes = [
   "/pomi1.png",
@@ -234,14 +235,16 @@ function getTreeSeason(index) {
 
 function TreeCrossfade({ elapsed = 0 }) {
   const safeElapsed = Math.max(0, elapsed);
-
   const frameIndex = getTreeFrameIndex(safeElapsed);
   const previousIndex = (frameIndex + trees.length - 1) % trees.length;
-
   const season = getTreeSeason(frameIndex);
   const isFirstFrame = safeElapsed < TREE_FRAME_SECONDS;
-  const shouldCrossfade = !isFirstFrame ;
+  const secondsIntoFrame = safeElapsed % TREE_FRAME_SECONDS;
 
+  // Smoothstep avoids a sudden start or stop at either end of the transition.
+  const progress = Math.min(secondsIntoFrame / TREE_CROSSFADE_SECONDS, 1);
+  const easedProgress = progress * progress * (3 - 2 * progress);
+  const previousOpacity = 0.92 * (1 - easedProgress);
 
   return (
     <div
@@ -250,23 +253,20 @@ function TreeCrossfade({ elapsed = 0 }) {
       aria-label={"Пейзаж Flowstate: " + season}
     >
       <img
-        key={"tree-base-" + frameIndex}
         className="tree-sprite-image"
         src={trees[frameIndex]}
         alt=""
         draggable="false"
       />
 
-      {shouldCrossfade && (
+      {!isFirstFrame && (
         <img
-          key={"tree-overlay-" + previousIndex}
-          className={
-  "tree-sprite-image tree-sprite-overlay"
-}
+          className="tree-sprite-image tree-sprite-overlay"
           src={trees[previousIndex]}
           alt=""
           aria-hidden="true"
           draggable="false"
+          style={{ opacity: previousOpacity }}
         />
       )}
     </div>
@@ -335,6 +335,14 @@ export default function App() {
 
   const completedSessions = progressData.sessions[selectedTopicId] ?? 0;
   const mastery = progressData.mastery[selectedTopicId] ?? "new";
+
+  useEffect(() => {
+    trees.forEach((src) => {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = src;
+    });
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
