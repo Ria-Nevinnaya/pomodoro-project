@@ -686,8 +686,6 @@ h2 {
 
 .tree-sprite-image {
   image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  -ms-interpolation-mode: nearest-neighbor;
 }
 
 .tomato-sprite-overlay,
@@ -703,33 +701,13 @@ h2 {
 .tree-sprite {
   overflow: visible;
   border-radius: 0;
+  opacity: 0.96;
 }
 
 .tree-sprite-overlay {
   pointer-events: none;
   will-change: opacity;
-  animation: tree-fade-out 3s ease-in-out forwards;
-}
-
-
-@keyframes tree-wipe-out {
-  from {
-    clip-path: inset(0 0 0 0);
-  }
-
-  to {
-    clip-path: inset(0 0 0 100%);
-  }
-}
-
-@keyframes tree-fade-out {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
+  transition: opacity 140ms linear;
 }
 
 .ripeness {
