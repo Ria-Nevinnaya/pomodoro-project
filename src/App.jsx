@@ -233,50 +233,20 @@ function getTreeSeason(index) {
   return "весна";
 }
 
-function TreeCrossfade({ elapsed = 0, running = false }) {
-  const [visualElapsed, setVisualElapsed] = useState(elapsed);
-  const elapsedRef = useRef(elapsed);
-
-  // Keep the latest paused/resumed position without restarting the visual loop.
-  elapsedRef.current = elapsed;
-
-  useEffect(() => {
-    if (!running) return undefined;
-
-    const startedAt = performance.now();
-    const elapsedAtStart = elapsedRef.current;
-    let animationFrameId;
-
-    const animate = (now) => {
-      const liveElapsed = elapsedAtStart + (now - startedAt) / 1000;
-      setVisualElapsed(liveElapsed);
-      animationFrameId = requestAnimationFrame(animate);
-    };
-
-    animationFrameId = requestAnimationFrame(animate);
-
-    return () => cancelAnimationFrame(animationFrameId);
-  }, [running]);
-
-  useEffect(() => {
-    if (!running) {
-      setVisualElapsed(elapsed);
-    }
-  }, [elapsed, running]);
-
-  const safeElapsed = Math.max(0, visualElapsed);
-  const framePosition = safeElapsed / TREE_FRAME_SECONDS;
-  const frameIndex = Math.floor(framePosition) % trees.length;
+function TreeCrossfade({ elapsed = 0 }) {
+  const safeElapsed = Math.max(0, elapsed);
+  const frameIndex = getTreeFrameIndex(safeElapsed);
   const nextIndex = (frameIndex + 1) % trees.length;
   const secondsIntoFrame = safeElapsed % TREE_FRAME_SECONDS;
   const fadeStartsAt = TREE_FRAME_SECONDS - TREE_CROSSFADE_SECONDS;
-  const rawProgress = Math.max(
+
+  const progress = Math.max(
     0,
     Math.min(1, (secondsIntoFrame - fadeStartsAt) / TREE_CROSSFADE_SECONDS)
   );
 
-  // Smoothstep gives a gentle start and finish without a frame-boundary jump.
-  const blend = rawProgress * rawProgress * (3 - 2 * rawProgress);
+  // Smoothstep creates a gradual blend with no abrupt start or finish.
+  const blend = progress * progress * (3 - 2 * progress);
   const season = getTreeSeason(frameIndex);
 
   return (
@@ -292,6 +262,7 @@ function TreeCrossfade({ elapsed = 0, running = false }) {
         draggable="false"
       />
       <img
+        key={nextIndex}
         className="tree-sprite-image tree-sprite-overlay"
         src={trees[nextIndex]}
         alt=""
@@ -990,7 +961,7 @@ export default function App() {
             {mode === "pomodoro" ? (
               <TomatoRipeness progress={timerProgress} />
             ) : (
-              <TreeCrossfade elapsed={elapsed} running={running} />
+              <TreeCrossfade elapsed={elapsed} />
             )}
           </div>
 
