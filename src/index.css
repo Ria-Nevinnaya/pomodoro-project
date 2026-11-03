@@ -691,23 +691,21 @@ h2 {
 .tomato-sprite-overlay,
 .tree-sprite-overlay {
   pointer-events: none;
-  will-change: opacity;
 }
 
 .tomato-sprite-overlay {
+  will-change: opacity;
   transition: opacity 0.8s linear;
 }
 
 .tree-sprite {
   overflow: visible;
   border-radius: 0;
-  opacity: 0.96;
 }
 
 .tree-sprite-overlay {
-  pointer-events: none;
   will-change: opacity;
-  transition: none;
+  transition: opacity 100ms linear;
 }
 
 .ripeness {
