@@ -4,7 +4,8 @@ import { topics } from "./topics";
 const SESSION_SECONDS = 25 * 60;
 const STORAGE_KEY = "pomi-progress-v1";
 const MAX_SESSION_SECONDS = 60 * 60;
-const TREE_FRAME_SECONDS = 7.5;
+const TREE_FRAME_SECONDS = 30;
+const TREE_CROSSFADE_SECONDS = 6.5;
 
 const tomatoes = [
   "/pomi1.png",
@@ -234,14 +235,19 @@ function getTreeSeason(index) {
 
 function TreeCrossfade({ elapsed = 0 }) {
   const safeElapsed = Math.max(0, elapsed);
-
   const frameIndex = getTreeFrameIndex(safeElapsed);
-  const previousIndex = (frameIndex + trees.length - 1) % trees.length;
+  const nextIndex = (frameIndex + 1) % trees.length;
+  const secondsIntoFrame = safeElapsed % TREE_FRAME_SECONDS;
+  const fadeStartsAt = TREE_FRAME_SECONDS - TREE_CROSSFADE_SECONDS;
 
+  const progress = Math.max(
+    0,
+    Math.min(1, (secondsIntoFrame - fadeStartsAt) / TREE_CROSSFADE_SECONDS)
+  );
+
+  // Smoothstep creates a gradual blend with no abrupt start or finish.
+  const blend = progress * progress * (3 - 2 * progress);
   const season = getTreeSeason(frameIndex);
-  const isFirstFrame = safeElapsed < TREE_FRAME_SECONDS;
-  const shouldCrossfade = !isFirstFrame ;
-
 
   return (
     <div
@@ -251,24 +257,21 @@ function TreeCrossfade({ elapsed = 0 }) {
     >
       <img
         key={"tree-base-" + frameIndex}
-        className="tree-sprite-image"
+        className="tree-sprite-image tree-sprite-base"
         src={trees[frameIndex]}
         alt=""
         draggable="false"
+        style={{ opacity: 1 - blend }}
       />
-
-      {shouldCrossfade && (
-        <img
-          key={"tree-overlay-" + previousIndex}
-          className={
-  "tree-sprite-image tree-sprite-overlay"
-}
-          src={trees[previousIndex]}
-          alt=""
-          aria-hidden="true"
-          draggable="false"
-        />
-      )}
+      <img
+        key={"tree-next-" + nextIndex}
+        className="tree-sprite-image tree-sprite-overlay"
+        src={trees[nextIndex]}
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+        style={{ opacity: blend }}
+      />
     </div>
   );
 }
@@ -335,6 +338,14 @@ export default function App() {
 
   const completedSessions = progressData.sessions[selectedTopicId] ?? 0;
   const mastery = progressData.mastery[selectedTopicId] ?? "new";
+
+  useEffect(() => {
+    trees.forEach((src) => {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = src;
+    });
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
