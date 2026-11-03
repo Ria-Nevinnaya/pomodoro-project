@@ -707,7 +707,7 @@ h2 {
 .tree-sprite-overlay {
   pointer-events: none;
   will-change: opacity;
-  transition: opacity 140ms linear;
+  transition: none;
 }
 
 .ripeness {
