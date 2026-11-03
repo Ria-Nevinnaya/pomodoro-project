@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import "./index.css";
 import { topics } from "./topics";
 
 const SESSION_SECONDS = 25 * 60;
 const STORAGE_KEY = "pomi-progress-v1";
 const MAX_SESSION_SECONDS = 60 * 60;
-const TREE_FRAME_SECONDS = 30;
-const TREE_FADE_SECONDS = 4.5;
+const TREE_FRAME_SECONDS = 7.5;
 
 const tomatoes = [
   "/pomi1.png",
@@ -17,17 +15,50 @@ const tomatoes = [
 ];
 
 const trees = [
-  "/tree0.png", "/tree1.png", "/tree2.png", "/tree3.png",
-  "/tree4.png", "/tree5.png", "/tree6.png", "/tree7.png",
-  "/tree8.png", "/tree9.png", "/tree10.png", "/tree11.png",
+  "/tree0.png",
+  "/tree1.png",
+  "/tree2.png",
+  "/tree3.png",
+  "/tree4.png",
+  "/tree5.png",
+  "/tree6.png",
+  "/tree7.png",
+  "/tree8.png",
+  "/tree9.png",
+  "/tree10.png",
+  "/tree11.png",
+  "/tree12.png",
+  "/tree13.png",
+  "/tree14.png",
+  "/tree15.png",
 ];
 
 const masteryOptions = [
-  { value: "new", label: "Не изучено", hint: "Тема ещё не изучалась или вы пока не приступали к практике." },
-  { value: "theory", label: "Теоретическая база", hint: "Изучены основные формулы и алгоритмы, но практики пока недостаточно." },
-  { value: "intermediate", label: "Базовый уровень", hint: "Успешное выполнение стандартных заданий по шаблонам." },
-  { value: "advanced", label: "Продвинутый уровень", hint: "Уверенное решение вариативных задач с нестандартными условиями." },
-  { value: "mastered", label: "Полное освоение", hint: "Безошибочное выполнение заданий любой сложности." },
+  {
+    value: "new",
+    label: "Не изучено",
+    hint: "Тема ещё не изучалась или вы пока не приступали к практике.",
+  },
+  {
+    value: "theory",
+    label: "Теоретическая база",
+    hint: "Изучены основные формулы и алгоритмы, но практики пока недостаточно.",
+  },
+  {
+    value: "intermediate",
+    label: "Базовый уровень",
+    hint: "Успешное выполнение стандартных заданий по шаблонам.",
+  },
+  {
+    value: "advanced",
+    label: "Продвинутый уровень",
+    hint: "Уверенное решение вариативных задач с нестандартными условиями.",
+  },
+  {
+    value: "mastered",
+    label: "Полное освоение",
+    hint: "Безошибочное выполнение заданий любой сложности.",
+  },
 ];
 
 function isPlainObject(value) {
@@ -75,20 +106,20 @@ function loadProgress() {
       : [];
 
     const savedDuration = Number(saved.durationSeconds);
+    const durationIsValid =
+      Number.isInteger(savedDuration) &&
+      savedDuration >= 1 &&
+      savedDuration <= MAX_SESSION_SECONDS;
 
     return {
       sessions: isPlainObject(saved.sessions) ? saved.sessions : {},
       mastery: isPlainObject(saved.mastery) ? saved.mastery : {},
       customTopics,
       history,
-      durationSeconds:
-        Number.isInteger(savedDuration) &&
-        savedDuration >= 1 &&
-        savedDuration <= MAX_SESSION_SECONDS
-          ? savedDuration
-          : SESSION_SECONDS,
+      durationSeconds: durationIsValid ? savedDuration : SESSION_SECONDS,
     };
   } catch {
+  
     return emptyProgress();
   }
 }
@@ -100,20 +131,14 @@ function formatTime(seconds) {
   const remainingSeconds = safeSeconds % 60;
 
   if (hours > 0) {
-    return (
-      String(hours).padStart(2, "0") +
-      ":" +
-      String(minutes).padStart(2, "0") +
-      ":" +
-      String(remainingSeconds).padStart(2, "0")
-    );
+    return [hours, minutes, remainingSeconds]
+      .map((part) => String(part).padStart(2, "0"))
+      .join(":");
   }
 
-  return (
-    String(minutes).padStart(2, "0") +
-    ":" +
-    String(remainingSeconds).padStart(2, "0")
-  );
+  return [minutes, remainingSeconds]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
 }
 
 function formatMinutes(seconds) {
@@ -151,25 +176,31 @@ function parseDurationDraft(value) {
   const minutes = Number(parts[0]);
   const seconds = Number(parts[1]);
 
-  if (
-    minutes < 0 ||
-    minutes > 60 ||
-    seconds < 0 ||
-    seconds >= 60
-  ) {
+  if (minutes > 60 || seconds >= 60) {
     return null;
   }
 
   const totalSeconds = minutes * 60 + seconds;
-
   return totalSeconds >= 1 && totalSeconds <= MAX_SESSION_SECONDS
     ? totalSeconds
     : null;
 }
 
+function getPomodoroRemaining(deadline) {
+  return Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+}
+
+function getFlowstateElapsed(startedAt) {
+  return Math.max(0, (Date.now() - startedAt) / 1000);
+}
+
+function getTreeFrameIndex(elapsed) {
+  return Math.floor(Math.max(0, elapsed) / TREE_FRAME_SECONDS) % trees.length;
+}
+
 function TomatoRipeness({ progress = 0 }) {
-  const p = Math.max(0, Math.min(1, progress));
-  const position = p * (tomatoes.length - 1);
+  const safeProgress = Math.max(0, Math.min(1, progress));
+  const position = safeProgress * (tomatoes.length - 1);
   const stage = Math.min(Math.floor(position), tomatoes.length - 2);
   const blend = position - stage;
 
@@ -196,23 +227,21 @@ function TomatoRipeness({ progress = 0 }) {
 
 function getTreeSeason(index) {
   if (index <= 1) return "лето";
-  if (index <= 5) return "осень";
-  if (index <= 8) return "зима";
+  if (index <= 7) return "осень";
+  if (index <= 10) return "зима";
   return "весна";
 }
 
 function TreeCrossfade({ elapsed = 0 }) {
   const safeElapsed = Math.max(0, elapsed);
-  const frameIndex =
-    Math.floor(safeElapsed / TREE_FRAME_SECONDS) % trees.length;
+
+  const frameIndex = getTreeFrameIndex(safeElapsed);
   const previousIndex = (frameIndex + trees.length - 1) % trees.length;
-  const secondsInFrame = safeElapsed % TREE_FRAME_SECONDS;
-  const fadeDuration = TREE_FADE_SECONDS;
-  const fadeProgress = Math.max(
-    0,
-    Math.min(1, secondsInFrame / fadeDuration)
-  );
+
   const season = getTreeSeason(frameIndex);
+  const isFirstFrame = safeElapsed < TREE_FRAME_SECONDS;
+  const shouldCrossfade = !isFirstFrame ;
+
 
   return (
     <div
@@ -227,15 +256,19 @@ function TreeCrossfade({ elapsed = 0 }) {
         alt=""
         draggable="false"
       />
-      <img
-        key={"tree-overlay-" + previousIndex}
-        className="tree-sprite-image tree-sprite-overlay"
-        src={trees[previousIndex]}
-        alt=""
-        aria-hidden="true"
-        draggable="false"
-        style={{ opacity: frameIndex === 0 ? 0 : 1 - fadeProgress }}
-      />
+
+      {shouldCrossfade && (
+        <img
+          key={"tree-overlay-" + previousIndex}
+          className={
+  "tree-sprite-image tree-sprite-overlay"
+}
+          src={trees[previousIndex]}
+          alt=""
+          aria-hidden="true"
+          draggable="false"
+        />
+      )}
     </div>
   );
 }
@@ -293,11 +326,9 @@ export default function App() {
     () => progressData.customTopics.concat(topics),
     [progressData.customTopics]
   );
-
   const selectedTopic = allTopics.find(
     (topic) => topic.id === selectedTopicId
   );
-
   const selectedSessionTopics = allTopics.filter((topic) =>
     sessionTopicIds.includes(topic.id)
   );
@@ -308,8 +339,8 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
-    const themeColor = document.querySelector('meta[name="theme-color"]');
 
+    const themeColor = document.querySelector('meta[name="theme-color"]');
     if (themeColor) {
       themeColor.setAttribute(
         "content",
@@ -320,7 +351,7 @@ export default function App() {
     try {
       localStorage.setItem("pomi-theme", theme);
     } catch {
-
+      // Theme changes still work when localStorage is unavailable.
     }
   }, [theme]);
 
@@ -328,7 +359,7 @@ export default function App() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
     } catch {
-
+      //
     }
   }, [progressData]);
 
@@ -366,19 +397,13 @@ export default function App() {
   );
 
   useEffect(() => {
-    if (!running) {
-      return undefined;
-    }
+    if (!running) return;
 
     let interval;
 
     if (mode === "pomodoro") {
       interval = setInterval(() => {
-        const next = Math.max(
-          0,
-          Math.ceil((pomodoroDeadline.current - Date.now()) / 1000)
-        );
-
+        const next = getPomodoroRemaining(pomodoroDeadline.current);
         setRemaining(next);
 
         if (next === 0) {
@@ -389,12 +414,7 @@ export default function App() {
       }, 200);
     } else {
       interval = setInterval(() => {
-        const next = Math.max(
-          0,
-          (Date.now() - flowstateStartedAt.current) / 1000
-        );
-
-        setElapsed(next);
+        setElapsed(getFlowstateElapsed(flowstateStartedAt.current));
       }, 100);
     }
 
@@ -405,28 +425,23 @@ export default function App() {
   const ripeness = Math.round(
     Math.max(0, Math.min(1, timerProgress)) * 100
   );
-  const currentSeason = getTreeSeason(
-    Math.floor(Math.max(0, elapsed) / TREE_FRAME_SECONDS) % trees.length
-  );
+  const currentSeason = getTreeSeason(getTreeFrameIndex(elapsed));
   const showResetButton =
     running || (mode === "pomodoro" ? remaining < duration : elapsed > 0);
 
+  function pauseTimer() {
+    if (mode === "pomodoro") {
+      setRemaining(getPomodoroRemaining(pomodoroDeadline.current));
+    } else {
+      setElapsed(getFlowstateElapsed(flowstateStartedAt.current));
+    }
+
+    setRunning(false);
+  }
+
   function handleStartPause() {
     if (running) {
-      if (mode === "pomodoro") {
-        setRemaining(
-          Math.max(
-            0,
-            Math.ceil((pomodoroDeadline.current - Date.now()) / 1000)
-          )
-        );
-      } else {
-        setElapsed(
-          Math.max(0, (Date.now() - flowstateStartedAt.current) / 1000)
-        );
-      }
-
-      setRunning(false);
+      pauseTimer();
       return;
     }
 
@@ -457,20 +472,7 @@ export default function App() {
     const resumeAfterCancel = running;
 
     if (running) {
-      if (mode === "pomodoro") {
-        setRemaining(
-          Math.max(
-            0,
-            Math.ceil((pomodoroDeadline.current - Date.now()) / 1000)
-          )
-        );
-      } else {
-        setElapsed(
-          Math.max(0, (Date.now() - flowstateStartedAt.current) / 1000)
-        );
-      }
-
-      setRunning(false);
+      pauseTimer();
     }
 
     setConfirmation({
@@ -523,7 +525,8 @@ export default function App() {
 
   function handleDurationInputChange(event) {
     const inputValue = event.currentTarget.value;
-    const cursorPosition = event.currentTarget.selectionStart ?? inputValue.length;
+    const cursorPosition =
+      event.currentTarget.selectionStart ?? inputValue.length;
     const normalizedValue = normalizeDurationDraft(inputValue);
     let nextCursorPosition = cursorPosition;
 
@@ -544,7 +547,10 @@ export default function App() {
       const input = durationInputRef.current;
 
       if (input && document.activeElement === input) {
-        const safePosition = Math.min(nextCursorPosition, normalizedValue.length);
+        const safePosition = Math.min(
+          nextCursorPosition,
+          normalizedValue.length
+        );
         input.setSelectionRange(safePosition, safePosition);
       }
     });
@@ -598,7 +604,6 @@ export default function App() {
     event.preventDefault();
 
     const title = newTopicTitle.trim();
-
     if (!title) return;
 
     const duplicate = allTopics.find(
@@ -630,12 +635,11 @@ export default function App() {
   }
 
   function requestDeleteTopic(topicId) {
-    if (
-      running ||
-      !progressData.customTopics.some((topic) => topic.id === topicId)
-    ) {
-      return;
-    }
+    const isCustomTopic = progressData.customTopics.some(
+      (topic) => topic.id === topicId
+    );
+
+    if (running || !isCustomTopic) return;
 
     setConfirmation({
       type: "delete-topic",
@@ -644,9 +648,11 @@ export default function App() {
   }
 
   function deleteCustomTopic(topicId) {
-    if (!progressData.customTopics.some((topic) => topic.id === topicId)) {
-      return;
-    }
+    const isCustomTopic = progressData.customTopics.some(
+      (topic) => topic.id === topicId
+    );
+
+    if (!isCustomTopic) return;
 
     setProgressData((current) => {
       const nextSessions = { ...current.sessions };
@@ -686,7 +692,7 @@ export default function App() {
 
   function finishFlowstate() {
     const actualElapsed = running
-      ? Math.max(0, (Date.now() - flowstateStartedAt.current) / 1000)
+      ? getFlowstateElapsed(flowstateStartedAt.current)
       : elapsed;
 
     if (actualElapsed <= 0) return;
@@ -702,7 +708,8 @@ export default function App() {
     confirmation?.type === "reset"
       ? "Вы уверены, что хотите сбросить сессию? Ваш прогресс не будет сохранён."
       : "Вы уверены, что хотите удалить тему «" +
-        (allTopics.find((topic) => topic.id === confirmation?.topicId)?.title || "") +
+        (allTopics.find((topic) => topic.id === confirmation?.topicId)?.title ||
+          "") +
         "»? Счётчик завершённых сессий и уровень освоения этой темы будут удалены. Записи в истории сессий останутся.";
 
   return (
@@ -715,9 +722,7 @@ export default function App() {
         <nav className="mode-switch" aria-label="Режим таймера">
           <button
             type="button"
-            className={
-              "mode-option" + (mode === "pomodoro" ? " active" : "")
-            }
+            className={"mode-option" + (mode === "pomodoro" ? " active" : "")}
             onClick={() => switchMode("pomodoro")}
             disabled={running}
             aria-pressed={mode === "pomodoro"}
@@ -727,9 +732,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            className={
-              "mode-option" + (mode === "flowstate" ? " active" : "")
-            }
+            className={"mode-option" + (mode === "flowstate" ? " active" : "")}
             onClick={() => switchMode("flowstate")}
             disabled={running}
             aria-pressed={mode === "flowstate"}
@@ -813,8 +816,7 @@ export default function App() {
                     >
                       <span className="topic-title">{topic.title}</span>
                       <span className="topic-meta">
-                        {topicSessions}{" "}
-                        {topicSessions === 1 ? "сессия" : "сессий"}
+                        {topicSessions} {topicSessions === 1 ? "сессия" : "сессий"}
                       </span>
                     </button>
 
@@ -830,10 +832,7 @@ export default function App() {
                         ×
                       </button>
                     ) : (
-                      <span
-                        className="topic-action-spacer"
-                        aria-hidden="true"
-                      />
+                      <span className="topic-action-spacer" aria-hidden="true" />
                     )}
 
                     <button
@@ -919,9 +918,7 @@ export default function App() {
                       <div className="history-topline">
                         <strong>{formatTime(session.durationSeconds)}</strong>
                         <span>
-                          {session.mode === "flowstate"
-                            ? "Flowstate"
-                            : "Pomodoro"}
+                          {session.mode === "flowstate" ? "Flowstate" : "Pomodoro"}
                         </span>
                       </div>
                       <p className="history-topics">
@@ -1046,11 +1043,12 @@ export default function App() {
                 Сбросить
               </button>
             )}
-            {mode === "flowstate" && elapsed > 0 && (
+            {mode === "flowstate" && (running || elapsed > 0) && (
               <button
                 type="button"
                 className="finish-button"
                 onClick={finishFlowstate}
+                disabled={elapsed === 0}
               >
                 Завершить сессию
               </button>
@@ -1085,9 +1083,7 @@ export default function App() {
                 className="confirm-danger"
                 onClick={confirmPendingAction}
               >
-                {confirmation.type === "reset"
-                  ? "Да, сбросить"
-                  : "Да, удалить"}
+                {confirmation.type === "reset" ? "Да, сбросить" : "Да, удалить"}
               </button>
               <button
                 type="button"
@@ -1095,9 +1091,7 @@ export default function App() {
                 onClick={dismissConfirmation}
                 autoFocus
               >
-                {confirmation.type === "reset"
-                  ? "Нет, продолжить"
-                  : "Нет, оставить"}
+                {confirmation.type === "reset" ? "Нет, продолжить" : "Нет, оставить"}
               </button>
             </div>
           </section>
