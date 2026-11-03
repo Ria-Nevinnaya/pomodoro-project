@@ -688,12 +688,8 @@ h2 {
   image-rendering: pixelated;
 }
 
-.tomato-sprite-overlay,
-.tree-sprite-overlay {
-  pointer-events: none;
-}
-
 .tomato-sprite-overlay {
+  pointer-events: none;
   will-change: opacity;
   transition: opacity 0.8s linear;
 }
@@ -703,7 +699,9 @@ h2 {
   border-radius: 0;
 }
 
+.tree-sprite-base,
 .tree-sprite-overlay {
+  pointer-events: none;
   will-change: opacity;
   transition: opacity 100ms linear;
 }
