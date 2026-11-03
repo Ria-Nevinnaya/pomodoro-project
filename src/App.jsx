@@ -4,8 +4,8 @@ import { topics } from "./topics";
 const SESSION_SECONDS = 25 * 60;
 const STORAGE_KEY = "pomi-progress-v1";
 const MAX_SESSION_SECONDS = 60 * 60;
-const TREE_FRAME_SECONDS = 7.5;
-const TREE_CROSSFADE_SECONDS = 4.5;
+const TREE_FRAME_SECONDS = 30;
+const TREE_CROSSFADE_SECONDS = 6.5;
 
 const tomatoes = [
   "/pomi1.png",
@@ -233,18 +233,48 @@ function getTreeSeason(index) {
   return "весна";
 }
 
-function TreeCrossfade({ elapsed = 0 }) {
-  const safeElapsed = Math.max(0, elapsed);
-  const frameIndex = getTreeFrameIndex(safeElapsed);
-  const previousIndex = (frameIndex + trees.length - 1) % trees.length;
-  const season = getTreeSeason(frameIndex);
-  const isFirstFrame = safeElapsed < TREE_FRAME_SECONDS;
-  const secondsIntoFrame = safeElapsed % TREE_FRAME_SECONDS;
+function TreeCrossfade({ elapsed = 0, running = false }) {
+  const [visualElapsed, setVisualElapsed] = useState(elapsed);
+  const elapsedRef = useRef(elapsed);
 
-  // Smoothstep avoids a sudden start or stop at either end of the transition.
-  const progress = Math.min(secondsIntoFrame / TREE_CROSSFADE_SECONDS, 1);
-  const easedProgress = progress * progress * (3 - 2 * progress);
-  const previousOpacity = 0.92 * (1 - easedProgress);
+  // Keep the latest paused/resumed position without restarting the visual loop.
+  elapsedRef.current = elapsed;
+
+  useEffect(() => {
+    if (!running) {
+      setVisualElapsed(elapsedRef.current);
+      return undefined;
+    }
+
+    const startedAt = performance.now();
+    const elapsedAtStart = elapsedRef.current;
+    let animationFrameId;
+
+    const animate = (now) => {
+      const liveElapsed = elapsedAtStart + (now - startedAt) / 1000;
+      setVisualElapsed(liveElapsed);
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    animationFrameId = requestAnimationFrame(animate);
+
+    return () => cancelAnimationFrame(animationFrameId);
+  }, [running]);
+
+  const safeElapsed = Math.max(0, visualElapsed);
+  const framePosition = safeElapsed / TREE_FRAME_SECONDS;
+  const frameIndex = Math.floor(framePosition) % trees.length;
+  const nextIndex = (frameIndex + 1) % trees.length;
+  const secondsIntoFrame = safeElapsed % TREE_FRAME_SECONDS;
+  const fadeStartsAt = TREE_FRAME_SECONDS - TREE_CROSSFADE_SECONDS;
+  const rawProgress = Math.max(
+    0,
+    Math.min(1, (secondsIntoFrame - fadeStartsAt) / TREE_CROSSFADE_SECONDS)
+  );
+
+  // Smoothstep gives a gentle start and finish without a frame-boundary jump.
+  const blend = rawProgress * rawProgress * (3 - 2 * rawProgress);
+  const season = getTreeSeason(frameIndex);
 
   return (
     <div
@@ -258,17 +288,14 @@ function TreeCrossfade({ elapsed = 0 }) {
         alt=""
         draggable="false"
       />
-
-      {!isFirstFrame && (
-        <img
-          className="tree-sprite-image tree-sprite-overlay"
-          src={trees[previousIndex]}
-          alt=""
-          aria-hidden="true"
-          draggable="false"
-          style={{ opacity: previousOpacity }}
-        />
-      )}
+      <img
+        className="tree-sprite-image tree-sprite-overlay"
+        src={trees[nextIndex]}
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+        style={{ opacity: blend }}
+      />
     </div>
   );
 }
@@ -960,7 +987,7 @@ export default function App() {
             {mode === "pomodoro" ? (
               <TomatoRipeness progress={timerProgress} />
             ) : (
-              <TreeCrossfade elapsed={elapsed} />
+              <TreeCrossfade elapsed={elapsed} running={running} />
             )}
           </div>
 
