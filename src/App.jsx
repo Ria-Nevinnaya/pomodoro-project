@@ -95,15 +95,13 @@ function loadProgress() {
       : [];
 
     const history = Array.isArray(saved.history)
-      ? saved.history
-          .filter(
+      ? saved.history.filter(
             (session) =>
               session &&
               typeof session.id === "string" &&
               typeof session.completedAt === "string" &&
               Number.isFinite(session.durationSeconds)
           )
-          .slice(0, 30)
       : [];
 
     const savedDuration = Number(saved.durationSeconds);
@@ -245,7 +243,6 @@ function TreeCrossfade({ elapsed = 0 }) {
     Math.min(1, (secondsIntoFrame - fadeStartsAt) / TREE_CROSSFADE_SECONDS)
   );
 
-  // Smoothstep creates a gradual blend with no abrupt start or finish.
   const blend = progress * progress * (3 - 2 * progress);
   const season = getTreeSeason(frameIndex);
 
@@ -381,14 +378,21 @@ export default function App() {
         .map((id) => allTopics.find((topic) => topic.id === id)?.title)
         .filter(Boolean);
 
-      const session = {
-        id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8),
-        completedAt: new Date().toISOString(),
-        durationSeconds: Math.max(0, Math.floor(actualSeconds)),
-        mode: sessionMode,
-        topicIds,
-        topicTitles,
-      };
+      const completedAt = new Date();
+
+const session = {
+  id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8),
+  completedAt: completedAt.toISOString(),
+  localDay: [
+    completedAt.getFullYear(),
+    String(completedAt.getMonth() + 1).padStart(2, "0"),
+    String(completedAt.getDate()).padStart(2, "0"),
+  ].join("-"),
+  durationSeconds: Math.max(0, Math.floor(actualSeconds)),
+  mode: sessionMode,
+  topicIds,
+  topicTitles,
+};
 
       setProgressData((current) => {
         const nextSessions = { ...current.sessions };
@@ -400,7 +404,7 @@ export default function App() {
         return {
           ...current,
           sessions: nextSessions,
-          history: [session, ...current.history].slice(0, 30),
+          history: [session, ...current.history],
         };
       });
     },
