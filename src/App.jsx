@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { topics } from "./topics";
+import StreakPanel from "./StreakPanel";
 
 const SESSION_SECONDS = 25 * 60;
 const STORAGE_KEY = "pomi-progress-v1";
@@ -961,6 +962,7 @@ const session = {
                 <span className="glass-topic-tag muted">Тема не выбрана</span>
               )}
             </div>
+            <StreakPanel history={progressData.history} />
           </div>
 
           <div className="tomato-stage">
