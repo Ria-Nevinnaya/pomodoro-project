@@ -758,20 +758,24 @@ const session = {
           </button>
         </nav>
 
-        <button
-          type="button"
-          className="theme-toggle"
-          onClick={() =>
-            setTheme((current) => (current === "light" ? "dark" : "light"))
-          }
-          aria-label={
-            theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"
-          }
-          title={theme === "light" ? "Тёмная тема" : "Светлая тема"}
-        >
-          <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
-          {theme === "light" ? "Тёмная" : "Светлая"}
-        </button>
+        <div className="topbar-actions">
+          <StreakPanel history={progressData.history} />
+
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={() =>
+              setTheme((current) => (current === "light" ? "dark" : "light"))
+            }
+            aria-label={
+              theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"
+            }
+            title={theme === "light" ? "Тёмная тема" : "Светлая тема"}
+          >
+            <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
+            {theme === "light" ? "Тёмная" : "Светлая"}
+          </button>
+        </div>
       </header>
 
       <div className="workspace-grid">
@@ -962,7 +966,6 @@ const session = {
                 <span className="glass-topic-tag muted">Тема не выбрана</span>
               )}
             </div>
-            <StreakPanel history={progressData.history} />
           </div>
 
           <div className="tomato-stage">
