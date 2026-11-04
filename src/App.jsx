@@ -5,7 +5,7 @@ import StreakPanel from "./StreakPanel";
 const SESSION_SECONDS = 25 * 60;
 const STORAGE_KEY = "pomi-progress-v1";
 const MAX_SESSION_SECONDS = 60 * 60;
-const TREE_FRAME_SECONDS = 30;
+const TREE_FRAME_SECONDS = 10;
 const TREE_CROSSFADE_SECONDS = 6.5;
 
 const tomatoes = [
