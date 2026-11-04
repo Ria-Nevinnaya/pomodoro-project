@@ -215,11 +215,6 @@ export default function StreakPanel({ history = [] }) {
                 <span>Лучшая серия</span>
                 <strong>{formatDayCount(streakStats.longestStreak)}</strong>
               </article>
-
-              <article className="streak-stat">
-                <span>Активных дней</span>
-                <strong>{streakStats.activeDays}</strong>
-              </article>
             </div>
 
             <p
@@ -230,14 +225,6 @@ export default function StreakPanel({ history = [] }) {
             >
               {statusMessage}
             </p>
-
-            <div className="streak-explainer">
-              <span className="streak-explainer-mark" aria-hidden="true">i</span>
-              <p>
-                Один активный день засчитывается после первой завершённой сессии.
-                Несколько сессий за день не увеличивают серию повторно.
-              </p>
-            </div>
           </section>
         </div>
       )}

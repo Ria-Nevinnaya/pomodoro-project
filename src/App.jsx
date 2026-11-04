@@ -982,51 +982,54 @@ const session = {
               : "Текущий сезон: " + currentSeason}
           </p>
 
-          {mode === "pomodoro" ? (
-            editingDuration ? (
-              <div className="duration-editor">
-                <input
-                  ref={durationInputRef}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={5}
-                  placeholder="25:00"
-                  value={durationDraft}
-                  onChange={handleDurationInputChange}
-                  onBlur={commitDuration}
-                  onKeyDown={handleDurationKeyDown}
-                  autoFocus
-                  aria-label="Длительность сессии в формате минуты:секунды"
-                  aria-invalid={Boolean(durationError)}
-                  aria-describedby={
-                    durationError ? "duration-error" : "duration-hint"
+          <div className="timer-value-slot">
+            {mode === "pomodoro" ? (
+              editingDuration ? (
+                <div className="duration-editor">
+                  <input
+                    ref={durationInputRef}
+                    className="time timer-display-input"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={5}
+                    placeholder="25:00"
+                    value={durationDraft}
+                    onChange={handleDurationInputChange}
+                    onBlur={commitDuration}
+                    onKeyDown={handleDurationKeyDown}
+                    autoFocus
+                    aria-label="Длительность сессии в формате минуты:секунды"
+                    aria-invalid={Boolean(durationError)}
+                    aria-describedby={
+                      durationError ? "duration-error" : "duration-hint"
+                    }
+                  />
+                  {durationError && (
+                    <p id="duration-error" className="duration-error" role="alert">
+                      {durationError}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="time timer-display"
+                  onClick={startEditingDuration}
+                  disabled={running}
+                  title="Нажмите, чтобы изменить длительность"
+                  aria-label={
+                    "Длительность " +
+                    formatMinutes(duration) +
+                    ". Нажмите, чтобы изменить"
                   }
-                />
-                {durationError && (
-                  <p id="duration-error" className="duration-error" role="alert">
-                    {durationError}
-                  </p>
-                )}
-              </div>
+                >
+                  {formatTime(remaining)}
+                </button>
+              )
             ) : (
-              <button
-                type="button"
-                className="time timer-display"
-                onClick={startEditingDuration}
-                disabled={running}
-                title="Нажмите, чтобы изменить длительность"
-                aria-label={
-                  "Длительность " +
-                  formatMinutes(duration) +
-                  ". Нажмите, чтобы изменить"
-                }
-              >
-                {formatTime(remaining)}
-              </button>
-            )
-          ) : (
-            <div className="time elapsed-display">{formatTime(elapsed)}</div>
-          )}
+              <div className="time elapsed-display">{formatTime(elapsed)}</div>
+            )}
+          </div>
 
           <p id="duration-hint" className="timer-hint">
             {mode === "pomodoro"
