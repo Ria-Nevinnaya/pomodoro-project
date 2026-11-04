@@ -557,7 +557,7 @@ const session = {
   function startEditingDuration() {
     if (running) return;
 
-    setDurationDraft(formatTime(duration));
+    setDurationDraft("");
     setDurationError("");
     setEditingDuration(true);
   }
@@ -596,6 +596,13 @@ const session = {
   }
 
   function commitDuration() {
+    if (!durationDraft.trim()) {
+      setDurationDraft(formatTime(duration));
+      setDurationError("");
+      setEditingDuration(false);
+      return;
+    }
+
     const seconds = parseDurationDraft(durationDraft);
 
     if (seconds === null) {
@@ -1044,7 +1051,7 @@ const session = {
                   editingDuration
                     ? "Измените длительность в формате минуты:секунды"
                     : "Длительность " +
-                      formatMinutes(duration) +
+                      formatTime(duration) +
                       ". Нажмите, чтобы изменить"
                 }
                 aria-readonly={!editingDuration}
