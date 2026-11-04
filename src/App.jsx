@@ -1018,6 +1018,7 @@ const session = {
                 role={editingDuration ? "textbox" : "button"}
                 inputMode={editingDuration ? "numeric" : "none"}
                 maxLength={5}
+                placeholder="00:00"
                 value={editingDuration ? durationDraft : formatTime(remaining)}
                 readOnly={!editingDuration || running}
                 onClick={() => {

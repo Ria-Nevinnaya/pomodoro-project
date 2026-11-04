@@ -205,8 +205,8 @@ h2 {
   flex: 0 0 124px;
   width: 124px;
   min-width: 124px;
-  height: 46px;
-  min-height: 46px;
+  height: 56px;
+  min-height: 56px;
   padding: 0 10px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -249,7 +249,7 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  min-height: 46px;
+  min-height: 56px;
   padding: 6px 13px 6px 7px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -279,16 +279,26 @@ h2 {
 }
 
 .streak-trigger-mark {
-  width: 32px;
-  height: 32px;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  overflow: visible;
+  border-radius: 14px;
 }
 
 .streak-trigger-mark img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   display: block;
-  width: 30px;
-  height: 30px;
+  width: 128px;
+  height: 128px;
+  max-width: none;
   object-fit: contain;
   image-rendering: pixelated;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .streak-trigger-copy {
@@ -392,17 +402,26 @@ h2 {
 }
 
 .streak-hero-mark {
-  width: 54px;
-  height: 54px;
-  border-radius: 17px;
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  overflow: visible;
+  border-radius: 19px;
 }
 
 .streak-hero-mark img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   display: block;
-  width: 49px;
-  height: 49px;
+  width: 176px;
+  height: 176px;
+  max-width: none;
   object-fit: contain;
   image-rendering: pixelated;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .streak-hero-copy {
@@ -1031,7 +1050,7 @@ h2 {
 }
 
 .ripeness {
-  margin: 4px 0 0;
+  margin: -8px 0 0;
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
@@ -1044,7 +1063,7 @@ h2 {
   align-self: center;
   width: min(100%, 520px);
   height: calc(var(--timer-font-size) * 1.12);
-  margin: 24px auto 0;
+  margin: 36px auto 0;
   place-items: stretch;
 }
 
@@ -1082,6 +1101,11 @@ h2 {
 
 .timer-display-input[readonly] {
   cursor: pointer;
+}
+
+.timer-display-input::placeholder {
+  color: var(--muted);
+  opacity: 0.52;
 }
 
 .timer-display-input:focus-visible,
@@ -1435,13 +1459,14 @@ h2 {
   }
 
   .streak-hero-mark {
-    width: 48px;
-    height: 48px;
+    width: 58px;
+    height: 58px;
+    flex-basis: 58px;
   }
 
   .streak-hero-mark img {
-    width: 43px;
-    height: 43px;
+    width: 158px;
+    height: 158px;
   }
 
   .streak-stats {
