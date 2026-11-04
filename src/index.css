@@ -1043,7 +1043,7 @@ h2 {
   display: grid;
   align-self: center;
   width: min(100%, 520px);
-  height: calc(var(--timer-font-size) * 1.18);
+  height: calc(var(--timer-font-size) * 1.12);
   margin: 24px auto 0;
   place-items: stretch;
 }
