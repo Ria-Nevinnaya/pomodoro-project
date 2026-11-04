@@ -1109,7 +1109,8 @@ h2 {
     width: 196px;
   }
 
-  .time {
+  .time,
+  .duration-input-shell {
     font-size: clamp(3.5rem, 16vw, 5rem);
   }
 
