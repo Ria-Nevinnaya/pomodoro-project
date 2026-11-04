@@ -154,22 +154,7 @@ export default function StreakPanel({ history = [] }) {
         }
       >
         <span className="streak-trigger-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path
-              d="M12.8 2.8c.5 2.8-.5 4.5-2 6-1.4 1.4-2.8 2.7-2.8 5.1a5 5 0 0 0 10 0c0-2-1-3.8-2.5-5.4-.1 1.6-.8 2.6-1.9 3.3.1-3.7-.2-6.4-.8-9Z"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M12.2 13.2c.2 1.3-.2 2-.8 2.7-.4.5-.7 1-.7 1.7a2.1 2.1 0 0 0 4.2 0c0-.8-.4-1.4-1-2.1-.1.7-.4 1-.8 1.2.1-1.4-.3-2.6-.9-3.5Z"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <img src="/streak%20symbol.png" alt="" draggable="false" />
         </span>
         <span className="streak-trigger-copy">
           <strong>{streakStats.currentStreak}</strong>
@@ -192,10 +177,12 @@ export default function StreakPanel({ history = [] }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="streak-dialog-title"
+            aria-describedby="streak-dialog-description"
           >
             <header className="streak-dialog-header">
-              <div>
-                <p className="eyebrow">CЕРИЯ ЗАНЯТИЙ</p>
+              <div className="streak-dialog-heading">
+                <p className="eyebrow">СЕРИЯ ЗАНЯТИЙ</p>
+                <h2 id="streak-dialog-title">Ваша серия</h2>
               </div>
 
               <button
@@ -211,22 +198,7 @@ export default function StreakPanel({ history = [] }) {
 
             <div className="streak-hero">
               <span className="streak-hero-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M12.8 2.8c.5 2.8-.5 4.5-2 6-1.4 1.4-2.8 2.7-2.8 5.1a5 5 0 0 0 10 0c0-2-1-3.8-2.5-5.4-.1 1.6-.8 2.6-1.9 3.3.1-3.7-.2-6.4-.8-9Z"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M12.2 13.2c.2 1.3-.2 2-.8 2.7-.4.5-.7 1-.7 1.7a2.1 2.1 0 0 0 4.2 0c0-.8-.4-1.4-1-2.1-.1.7-.4 1-.8 1.2.1-1.4-.3-2.6-.9-3.5Z"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <img src="/streak%20symbol.png" alt="" draggable="false" />
               </span>
 
               <div className="streak-hero-copy">
@@ -250,7 +222,22 @@ export default function StreakPanel({ history = [] }) {
               </article>
             </div>
 
-            <p className="streak-note">{statusMessage}</p>
+            <p
+              id="streak-dialog-description"
+              className="streak-note"
+              role="status"
+              aria-live="polite"
+            >
+              {statusMessage}
+            </p>
+
+            <div className="streak-explainer">
+              <span className="streak-explainer-mark" aria-hidden="true">i</span>
+              <p>
+                Один активный день засчитывается после первой завершённой сессии.
+                Несколько сессий за день не увеличивают серию повторно.
+              </p>
+            </div>
           </section>
         </div>
       )}
