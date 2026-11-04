@@ -282,8 +282,7 @@ h2 {
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
-.add-topic-form input:focus,
-.duration-editor input:focus {
+.add-topic-form input:focus {
   border-color: #8cae91;
   box-shadow: 0 0 0 3px rgb(111 157 119 / 13%);
 }
