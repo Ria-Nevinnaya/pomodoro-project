@@ -120,7 +120,6 @@ function loadProgress() {
       durationSeconds: durationIsValid ? savedDuration : SESSION_SECONDS,
     };
   } catch {
-  
     return emptyProgress();
   }
 }
@@ -142,10 +141,6 @@ function formatTime(seconds) {
     .join(":");
 }
 
-function formatMinutes(seconds) {
-  return Math.round(seconds / 60) + " мин";
-}
-
 function normalizeDurationDraft(value) {
   const safeValue = value.replace(/[^\d:]/g, "");
 
@@ -160,6 +155,19 @@ function normalizeDurationDraft(value) {
   return digits.length > 2
     ? digits.slice(0, 2) + ":" + digits.slice(2)
     : digits;
+}
+
+function getDurationHintSuffix(value) {
+  if (!value) return "00:00";
+
+  if (value.includes(":")) {
+    const seconds = value.slice(value.indexOf(":") + 1);
+    return "0".repeat(Math.max(0, 2 - seconds.length));
+  }
+
+  if (value.length === 1) return "0:00";
+  if (value.length === 2) return ":00";
+  return "";
 }
 
 function parseDurationDraft(value) {
@@ -315,9 +323,7 @@ export default function App() {
   const [newTopicTitle, setNewTopicTitle] = useState("");
   const [topicError, setTopicError] = useState("");
   const [editingDuration, setEditingDuration] = useState(false);
-  const [durationDraft, setDurationDraft] = useState(
-    formatTime(progressData.durationSeconds || SESSION_SECONDS)
-  );
+  const [durationDraft, setDurationDraft] = useState("");
   const [durationError, setDurationError] = useState("");
   const [confirmation, setConfirmation] = useState(null);
 
@@ -370,7 +376,7 @@ export default function App() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
     } catch {
-      //
+      // Keep progress available in memory when browser storage is unavailable.
     }
   }, [progressData]);
 
@@ -529,7 +535,7 @@ export default function App() {
   function startEditingDuration() {
     if (running) return;
 
-    setDurationDraft(formatTime(duration));
+    setDurationDraft("");
     setDurationError("");
     setEditingDuration(true);
   }
@@ -568,6 +574,13 @@ export default function App() {
   }
 
   function commitDuration() {
+    if (!durationDraft.trim()) {
+      setDurationDraft(formatTime(duration));
+      setDurationError("");
+      setEditingDuration(false);
+      return;
+    }
+
     const seconds = parseDurationDraft(durationDraft);
 
     if (seconds === null) {
@@ -976,23 +989,35 @@ export default function App() {
           {mode === "pomodoro" ? (
             editingDuration ? (
               <div className="duration-editor">
-                <input
-                  ref={durationInputRef}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={5}
-                  placeholder="25:00"
-                  value={durationDraft}
-                  onChange={handleDurationInputChange}
-                  onBlur={commitDuration}
-                  onKeyDown={handleDurationKeyDown}
-                  autoFocus
-                  aria-label="Длительность сессии в формате минуты:секунды"
-                  aria-invalid={Boolean(durationError)}
-                  aria-describedby={
-                    durationError ? "duration-error" : "duration-hint"
+                <div
+                  className={
+                    "duration-input-shell" + (durationError ? " invalid" : "")
                   }
-                />
+                >
+                  <span className="duration-input-preview" aria-hidden="true">
+                    <span>{durationDraft}</span>
+                    <span className="duration-input-placeholder">
+                      {getDurationHintSuffix(durationDraft)}
+                    </span>
+                  </span>
+                  <input
+                    ref={durationInputRef}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    maxLength={5}
+                    value={durationDraft}
+                    onChange={handleDurationInputChange}
+                    onBlur={commitDuration}
+                    onKeyDown={handleDurationKeyDown}
+                    autoFocus
+                    aria-label="Длительность сессии в формате минуты:секунды"
+                    aria-invalid={Boolean(durationError)}
+                    aria-describedby={
+                      durationError ? "duration-error" : "duration-hint"
+                    }
+                  />
+                </div>
                 {durationError && (
                   <p id="duration-error" className="duration-error" role="alert">
                     {durationError}
@@ -1008,7 +1033,7 @@ export default function App() {
                 title="Нажмите, чтобы изменить длительность"
                 aria-label={
                   "Длительность " +
-                  formatMinutes(duration) +
+                  formatTime(duration) +
                   ". Нажмите, чтобы изменить"
                 }
               >
