@@ -1083,16 +1083,33 @@ h2 {
   text-align: center;
 }
 
+.timer-editing-display {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
 .timer-display-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   box-sizing: border-box;
   appearance: none;
   -webkit-appearance: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
   border: 1px solid transparent;
   border-radius: 16px;
   outline: none;
   background: transparent;
+  color: var(--text);
   cursor: text;
   caret-color: var(--accent);
+  font: inherit;
+  text-align: center;
   transition:
     background-color 160ms ease,
     border-color 160ms ease,
@@ -1103,17 +1120,43 @@ h2 {
   cursor: pointer;
 }
 
-.timer-display-input::placeholder {
-  color: var(--muted);
-  opacity: 0.52;
+.timer-edit-preview {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  color: var(--text);
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.timer-edit-ghost {
+  color: color-mix(in srgb, var(--muted) 62%, transparent);
+  font-weight: 650;
+}
+
+.timer-display-input.is-editing {
+  color: transparent;
+  caret-color: var(--text);
 }
 
 .timer-display-input:focus-visible,
 .timer-display-input.is-editing:focus {
-  border-color: var(--border);
+  border-color: color-mix(in srgb, var(--border) 70%, transparent);
   outline: none;
-  background: var(--surface-soft);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent);
+  background: color-mix(in srgb, var(--surface-soft) 35%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.timer-display-input[aria-invalid="true"] {
+  border-color: #d97770;
+  box-shadow: 0 0 0 3px rgb(217 119 112 / 10%);
 }
 
 .elapsed-display {
