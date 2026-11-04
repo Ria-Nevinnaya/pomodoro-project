@@ -161,6 +161,19 @@ function normalizeDurationDraft(value) {
     : digits;
 }
 
+function getDurationDraftGhost(value) {
+  if (!value) return "00:00";
+
+  if (!value.includes(":")) {
+    if (value.length === 1) return "0:00";
+    if (value.length === 2) return ":00";
+    return "";
+  }
+
+  const seconds = value.split(":")[1] || "";
+  return seconds.length === 0 ? "00" : seconds.length === 1 ? "0" : "";
+}
+
 function parseDurationDraft(value) {
   const trimmed = value.trim();
   const parts = trimmed.includes(":") ? trimmed.split(":") : [trimmed, "0"];
@@ -781,8 +794,6 @@ const session = {
         </nav>
 
         <div className="topbar-actions">
-          <StreakPanel history={progressData.history} />
-
           <button
             type="button"
             className="theme-toggle"
@@ -797,6 +808,7 @@ const session = {
             <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
             {theme === "light" ? "Тёмная" : "Светлая"}
           </button>
+          <StreakPanel history={progressData.history} />
         </div>
       </header>
 
@@ -1008,7 +1020,8 @@ const session = {
 
           <div className="timer-value-slot">
             {mode === "pomodoro" ? (
-              <input
+              <div className="timer-editing-display">
+                <input
                 ref={durationInputRef}
                 className={
                   "time timer-display-input" +
@@ -1018,7 +1031,7 @@ const session = {
                 role={editingDuration ? "textbox" : "button"}
                 inputMode={editingDuration ? "numeric" : "none"}
                 maxLength={5}
-                placeholder="00:00"
+                placeholder=""
                 value={editingDuration ? durationDraft : formatTime(remaining)}
                 readOnly={!editingDuration || running}
                 onClick={() => {
@@ -1042,7 +1055,16 @@ const session = {
                     ? "Enter — сохранить, Escape — отменить"
                     : "Нажмите, чтобы изменить длительность"
                 }
-              />
+                />
+                {editingDuration && (
+                  <span className="timer-edit-preview" aria-hidden="true">
+                    <span>{durationDraft}</span>
+                    <span className="timer-edit-ghost">
+                      {getDurationDraftGhost(durationDraft)}
+                    </span>
+                  </span>
+                )}
+              </div>
             ) : (
               <div className="time elapsed-display">{formatTime(elapsed)}</div>
             )}
