@@ -42,7 +42,6 @@ export default function StreakPanel({ history = [] }) {
   const closeButtonRef = useRef(null);
   const wasOpenRef = useRef(false);
 
-  // Refresh the date when the calendar day changes.
   useEffect(() => {
     function refreshToday() {
       const now = new Date();
@@ -70,15 +69,15 @@ export default function StreakPanel({ history = [] }) {
   let statusMessage;
 
   if (streakStats.lastActiveDay === todayKey) {
-    statusMessage = "Сегодня вы уже завершили сессию. Серия засчитана!";
+    statusMessage = "Сегодня вы уже завершили сессию. Продолжайте в том же духе!";
   } else if (streakStats.currentStreak > 0) {
     statusMessage =
-      "Вчера была активность. Завершите сессию сегодня, чтобы продолжить серию.";
+      "Завершите сессию сегодня, чтобы продолжить серию.";
   } else if (streakStats.activeDays === 0) {
-    statusMessage = "Завершите первую сессию, чтобы начать свою серию.";
+    statusMessage = "Завершите первую сессию, чтобы начать серию.";
   } else {
     statusMessage =
-      "Серия прервалась. Новую можно начать с сегодняшней сессии.";
+      "Серия прервалась. Завершите сессию сегодня, чтобы начать новую серию.";
   }
 
   useEffect(() => {
@@ -196,8 +195,7 @@ export default function StreakPanel({ history = [] }) {
           >
             <header className="streak-dialog-header">
               <div>
-                <p className="eyebrow">РЕГУЛЯРНОСТЬ</p>
-                <h2 id="streak-dialog-title">Серия занятий</h2>
+                <p className="eyebrow">CЕРИЯ ЗАНЯТИЙ</p>
               </div>
 
               <button
