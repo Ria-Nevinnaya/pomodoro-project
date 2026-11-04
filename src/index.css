@@ -205,8 +205,8 @@ h2 {
   flex: 0 0 124px;
   width: 124px;
   min-width: 124px;
-  height: 42px;
-  min-height: 42px;
+  height: 46px;
+  min-height: 46px;
   padding: 0 10px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -249,7 +249,7 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  min-height: 42px;
+  min-height: 46px;
   padding: 6px 13px 6px 7px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -279,14 +279,14 @@ h2 {
 }
 
 .streak-trigger-mark {
-  width: 35px;
-  height: 35px;
+  width: 32px;
+  height: 32px;
 }
 
 .streak-trigger-mark img {
   display: block;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
   image-rendering: pixelated;
 }

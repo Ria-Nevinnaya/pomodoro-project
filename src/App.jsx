@@ -1015,6 +1015,7 @@ const session = {
                   (editingDuration ? " is-editing" : "")
                 }
                 type="text"
+                role={editingDuration ? "textbox" : "button"}
                 inputMode={editingDuration ? "numeric" : "none"}
                 maxLength={5}
                 value={editingDuration ? durationDraft : formatTime(remaining)}
