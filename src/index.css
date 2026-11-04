@@ -1076,7 +1076,7 @@ h2 {
   color: var(--text);
   font-family: inherit;
   font-size: var(--timer-font-size);
-  font-weight: 800;
+  font-weight: 850;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.035em;
   line-height: 1.12;
@@ -1089,7 +1089,7 @@ h2 {
   height: 100%;
   min-width: 0;
   font-size: var(--timer-font-size);
-  font-weight: 800;
+  font-weight: 850;
   line-height: 1.12;
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
@@ -1115,7 +1115,7 @@ h2 {
   caret-color: var(--accent);
   font-family: inherit;
   font-size: var(--timer-font-size);
-  font-weight: 800;
+  font-weight: 850;
   line-height: 1.12;
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
@@ -1146,6 +1146,11 @@ h2 {
   pointer-events: none;
 }
 
+.timer-edit-preview > span:first-child {
+  color: var(--text);
+  font-weight: 850;
+}
+
 .timer-edit-ghost {
   color: color-mix(in srgb, var(--muted) 62%, transparent);
   font-weight: 650;
@@ -1153,6 +1158,7 @@ h2 {
 
 .timer-display-input.is-editing {
   color: transparent;
+  -webkit-text-fill-color: transparent;
   caret-color: var(--text);
 }
 
