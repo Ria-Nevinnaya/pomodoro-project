@@ -346,6 +346,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!editingDuration) return;
+
+    const input = durationInputRef.current;
+    if (!input) return;
+
+    input.focus();
+    input.select();
+  }, [editingDuration]);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
 
@@ -610,6 +620,18 @@ const session = {
     }
   }
 
+  function handleDurationFieldKeyDown(event) {
+    if (editingDuration) {
+      handleDurationKeyDown(event);
+      return;
+    }
+
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      startEditingDuration();
+    }
+  }
+
   function toggleSessionTopic(topicId) {
     if (running) return;
     setSessionTopicIds([topicId]);
@@ -867,7 +889,9 @@ const session = {
                       }
                       title={isInSession ? "Тема текущей сессии" : "Выбрать тему"}
                     >
-                      {isInSession ? "✓" : "○"}
+                      <span className="topic-add-icon" aria-hidden="true">
+                        {isInSession ? "✓" : ""}
+                      </span>
                     </button>
                   </div>
                 );
@@ -984,57 +1008,54 @@ const session = {
 
           <div className="timer-value-slot">
             {mode === "pomodoro" ? (
-              editingDuration ? (
-                <div className="duration-editor">
-                  <input
-                    ref={durationInputRef}
-                    className="time timer-display-input"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={5}
-                    placeholder="25:00"
-                    value={durationDraft}
-                    onChange={handleDurationInputChange}
-                    onBlur={commitDuration}
-                    onKeyDown={handleDurationKeyDown}
-                    autoFocus
-                    aria-label="Длительность сессии в формате минуты:секунды"
-                    aria-invalid={Boolean(durationError)}
-                    aria-describedby={
-                      durationError ? "duration-error" : "duration-hint"
-                    }
-                  />
-                  {durationError && (
-                    <p id="duration-error" className="duration-error" role="alert">
-                      {durationError}
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  className="time timer-display"
-                  onClick={startEditingDuration}
-                  disabled={running}
-                  title="Нажмите, чтобы изменить длительность"
-                  aria-label={
-                    "Длительность " +
-                    formatMinutes(duration) +
-                    ". Нажмите, чтобы изменить"
-                  }
-                >
-                  {formatTime(remaining)}
-                </button>
-              )
+              <input
+                ref={durationInputRef}
+                className={
+                  "time timer-display-input" +
+                  (editingDuration ? " is-editing" : "")
+                }
+                type="text"
+                inputMode={editingDuration ? "numeric" : "none"}
+                maxLength={5}
+                value={editingDuration ? durationDraft : formatTime(remaining)}
+                readOnly={!editingDuration || running}
+                onClick={() => {
+                  if (!editingDuration) startEditingDuration();
+                }}
+                onChange={editingDuration ? handleDurationInputChange : undefined}
+                onBlur={editingDuration ? commitDuration : undefined}
+                onKeyDown={handleDurationFieldKeyDown}
+                aria-label={
+                  editingDuration
+                    ? "Измените длительность в формате минуты:секунды"
+                    : "Длительность " +
+                      formatMinutes(duration) +
+                      ". Нажмите, чтобы изменить"
+                }
+                aria-readonly={!editingDuration}
+                aria-invalid={Boolean(durationError)}
+                aria-describedby="duration-hint"
+                title={
+                  editingDuration
+                    ? "Enter — сохранить, Escape — отменить"
+                    : "Нажмите, чтобы изменить длительность"
+                }
+              />
             ) : (
               <div className="time elapsed-display">{formatTime(elapsed)}</div>
             )}
           </div>
 
-          <p id="duration-hint" className="timer-hint">
-            {mode === "pomodoro"
-              ? "Нажмите на время, чтобы задать длительность сессии"
-              : "Таймер считает время вверх и не имеет ограничения по длительности"}
+          <p
+            id="duration-hint"
+            className={"timer-hint" + (durationError ? " has-error" : "")}
+            role={durationError ? "alert" : undefined}
+            aria-live="polite"
+          >
+            {durationError ||
+              (mode === "pomodoro"
+                ? "Нажмите на время, чтобы задать длительность сессии"
+                : "Таймер считает время вверх и не имеет ограничения по длительности")}
           </p>
 
           <div className="controls">
